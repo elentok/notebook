@@ -1,8 +1,7 @@
 import type { Picture } from "../layout/cover"
+import { MAX_FILE_BYTES, MAX_PICTURE_SIDE } from "../notebook/limits"
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
-const MAX_FILE_BYTES = 30_000_000
-const MAX_SIDE = 3000
 
 export function isAcceptedFile({ type, size }: { type: string; size: number }): boolean {
   return TYPES.includes(type) && size <= MAX_FILE_BYTES
@@ -10,7 +9,7 @@ export function isAcceptedFile({ type, size }: { type: string; size: number }): 
 
 /** The picture's size with the long side capped; a smaller picture keeps its own. */
 export function storedSize(width: number, height: number) {
-  const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
+  const scale = Math.min(1, MAX_PICTURE_SIDE / Math.max(width, height))
   return { width: Math.round(width * scale), height: Math.round(height * scale) }
 }
 

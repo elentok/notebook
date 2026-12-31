@@ -1,6 +1,6 @@
 import { chakra, Flex, Input } from "@chakra-ui/react"
 import type { ReactNode } from "react"
-import { MAX_COVER_BOX_LENGTH } from "../notebook/limits"
+import { MAX_COVER_BOX_LENGTH, MAX_COVER_SHIFT, MAX_ZOOM, MIN_ZOOM } from "../notebook/limits"
 import type { CoverSettings } from "../notebook/types"
 
 type Props = {
@@ -17,9 +17,9 @@ const BOXES = [
 ] as const
 
 const SLIDERS = [
-  ["x", "Left and right", -1, 1],
-  ["y", "Up and down", -1, 1],
-  ["zoom", "Zoom", 1, 2.5],
+  ["x", "Left and right", -MAX_COVER_SHIFT, MAX_COVER_SHIFT],
+  ["y", "Up and down", -MAX_COVER_SHIFT, MAX_COVER_SHIFT],
+  ["zoom", "Zoom", MIN_ZOOM, MAX_ZOOM],
 ] as const
 
 /** The words on the cover, and where the picture sits. */

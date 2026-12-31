@@ -82,12 +82,12 @@ test("Notebooks", async ({ page }) => {
   await cards.filter({ hasText: "Second" }).getByRole("button", { name: "Open" }).click()
   await expect(radio("A7")).toBeChecked()
   await expect(radio("Monday")).toBeChecked()
-  await expect(
-    page.getByRole("button", { name: /Save to file|Load from file|Delete/ }),
-  ).toHaveCount(0)
+  await expect(page.getByRole("button", { name: /Load from file|Delete/ })).toHaveCount(0)
 
   // Size and week start: one Tab stop each, changed with the arrow keys.
   await rename.focus()
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("button", { name: "Save to file" })).toBeFocused()
   await page.keyboard.press("Tab")
   await expect(radio("A7")).toBeFocused()
   await page.keyboard.press("ArrowRight")
@@ -217,4 +217,25 @@ test("Notebooks", async ({ page }) => {
       }
     })
     .toStrictEqual({ notebooks: 0, pictures: 0, seeded: true })
+
+  // A record from a newer version is listed, left as it is, and can only be deleted.
+  const oldTrip = cards.filter({ hasText: "Old trip" })
+  const record = async () => (await readStores(page)).notebooks.find((n) => n.id === "old-trip")
+  await seed(page, "basic")
+  await expect(cards).toHaveText([/^Summer 2027/, /^Old trip/])
+  await expect(oldTrip).toContainText(
+    "Cannot be opened. It is damaged, or a newer version saved it.",
+  )
+  await expect(oldTrip.getByRole("button")).toHaveText(["Delete"])
+  const before = await record()
+  await page.reload()
+  await expect(oldTrip).toBeVisible()
+  expect(await record()).toStrictEqual(before)
+  await oldTrip.getByRole("button", { name: "Delete" }).click()
+  await page
+    .getByRole("dialog", { name: "Delete “Old trip”?" })
+    .getByRole("button", { name: "Delete" })
+    .click()
+  await expect(cards).toHaveText([/^Summer 2027/])
+  await expect.poll(record).toBeUndefined()
 })

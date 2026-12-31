@@ -102,6 +102,14 @@ function basicNotebook() {
   }
 }
 
+/** Saved by a newer version, so this one cannot open it. */
+const OLD_TRIP = {
+  schemaVersion: 2,
+  id: "old-trip",
+  createdAt: "2026-06-01T00:00:00.000Z",
+  name: "Old trip",
+}
+
 const SCENARIOS = {
   // One notebook for each state of the page look mocks, named after it.
   looks: {
@@ -145,7 +153,7 @@ const SCENARIOS = {
   },
   empty: { notebooks: [], pictures: {} },
   // The graphs land on page 6 and the calendars on page 7, as in the mock.
-  basic: { notebooks: [basicNotebook()], pictures: {} },
+  basic: { notebooks: [basicNotebook(), OLD_TRIP], pictures: {} },
   "basic-cover": { notebooks: [basicNotebook()], pictures: { summer: DARK } },
   "empty-cover": {
     notebooks: [

@@ -2,15 +2,14 @@ import { Box, Button, Flex } from "@chakra-ui/react"
 import { useEffect, useId, useRef, useState } from "react"
 import { storedPicture } from "../cover/picture"
 import type { Notebook } from "../notebook/types"
-import { readPicture } from "../storage/db"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { CoverFields } from "./CoverFields"
 import { CoverPreview } from "./CoverPreview"
 
 type Props = {
   notebook: Notebook
-  /** The picture on screen, which a failed save leaves unlike the stored one; undefined until read. */
-  picture: Blob | null | undefined
+  /** The picture on screen, which a failed save leaves unlike the stored one. */
+  picture: Blob | null
   onChange: (notebook: Notebook, picture?: Blob | null) => void
 }
 
@@ -52,11 +51,9 @@ export function CoverPanel({ notebook, picture: shown, onChange }: Props) {
     const number = ++picks.current
     setRefused(false)
     const picture = await storedPicture(file)
-    let old: Blob | null | undefined = latestShown.current
-    if (picture && old === undefined) old = await readPicture(notebook.id)
     if (number !== picks.current) return
     if (!picture) setRefused(true)
-    else if (old) setReplacement(picture)
+    else if (latestShown.current) setReplacement(picture)
     else store(picture)
   }
 
@@ -74,7 +71,7 @@ export function CoverPanel({ notebook, picture: shown, onChange }: Props) {
           This file was not added. Choose a JPEG, PNG or WebP picture of up to 30 MB.
         </Box>
       )}
-      <CoverPreview notebook={notebook} blob={shown ?? null} />
+      <CoverPreview notebook={notebook} blob={shown} />
       <Box data-mock-part="cover-controls" width="600px" maxWidth="100%" flexShrink="0">
         <Flex gap="8px">
           <Button

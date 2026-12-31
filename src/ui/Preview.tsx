@@ -12,7 +12,7 @@ import { SheetsView } from "./SheetsView"
 
 type Props = {
   notebook: Notebook
-  picture: Blob | null | undefined
+  picture: Blob | null
   onChange: (notebook: Notebook, picture?: Blob | null) => void
   selectedId: string | null
   /** The spread the pager was turned to; null shows the selected entry's. */

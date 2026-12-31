@@ -21,8 +21,7 @@ const STEPS = [
 
 type Props = {
   notebook: Notebook
-  /** Undefined until it is read. */
-  picture: Blob | null | undefined
+  picture: Blob | null
   /** The button that opens the dialog, and gets the focus back. */
   children: ReactElement
 }
@@ -58,11 +57,7 @@ function Files({ notebook, picture }: Pick<Props, "notebook" | "picture">) {
   )
   const cover = usePdf(
     "cover",
-    useCallback(
-      // Waits for the picture: the cover must not be made without it.
-      () => (picture === undefined ? null : makeCover(notebook, picture)),
-      [notebook, picture],
-    ),
+    useCallback(() => makeCover(notebook, picture), [notebook, picture]),
   )
   const link = (label: string, url: PdfUrl) => (
     <PdfLink url={url} describedBy={url === "failed" ? messageId : undefined}>
@@ -161,14 +156,14 @@ type PdfUrl = string | null
 // URL is revoked only when a new file of its kind replaces it.
 const latest: { pages?: string; cover?: string } = {}
 
-/** Makes a file and gives its URL, or "failed". `make` gives null when it cannot start yet. */
-function usePdf(kind: keyof typeof latest, make: () => Promise<Uint8Array> | null): PdfUrl {
+/** Makes a file and gives its URL, or "failed". */
+function usePdf(kind: keyof typeof latest, make: () => Promise<Uint8Array>): PdfUrl {
   const [url, setUrl] = useState<PdfUrl>(null)
   useEffect(() => {
     let stale = false
     setUrl(null)
     make()
-      ?.then((bytes) => {
+      .then((bytes) => {
         if (stale) return
         const file = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" })
         const next = URL.createObjectURL(file)
