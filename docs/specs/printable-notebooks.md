@@ -134,9 +134,10 @@ As in `08-cover-look.html`.
 - Unused places stay blank.
 - Marks are short grey lines, 5 mm long, printed on the front of each sheet only. No ink is within 5 mm of an A4 edge.
 - **Cut marks.** At both ends of each cut line, on the line, from 5 mm inside the A4 edge inward. A cut line within 5 mm of the edge gets no mark. Every sheet has the full set of cut marks of its size, also with unused places.
+- **Corner marks.** At each corner of each strip place, also unused ones, on the cut lines, from the corner inward along the strip's edge. They stay after an earlier cut removes the cut marks. A side within 5 mm of the A4 edge is not cut and gets none, and the part of a mark that is within 5 mm of the edge is left out. Strips that touch share marks.
 - **Fold marks.** At both ends of the fold of each used strip, on the fold, from the strip's end inward, never closer than 5 mm to the A4 edge. They lie in page margins.
 - **Strip number.** A tiny number beside one fold mark (the top one, and the left one on a turned A7 strip), about 2 mm from the fold. Number 1 is the outermost strip.
-- **Cover sheet.** A4 landscape, one side, the cover centred, back on the left and front on the right. Cut marks (both ends of the four trim lines) and fold marks start outside the 3 mm picture overrun and run 5 mm outward.
+- **Cover sheet.** A4 landscape, one side, the cover centred, back on the left and front on the right. Cut marks (both ends of the four trim lines) and fold marks start outside the 3 mm picture overrun and run 5 mm outward. Corner marks lie on the trim lines, on top of the picture, and run 5 mm inward from each corner of the trimmed cover.
 
 ### PDF files
 
@@ -476,7 +477,8 @@ Choices marked "normally asked" set a look or words, or add something the Person
 | Where do sheet marks sit and how long are they? (normally asked) | 5 mm long, from 5 mm inside the A4 edge; none for a cut within 5 mm of it | The printer cannot print the outer 5 mm |
 | Marks on a sheet with unused places? (normally asked) | All cut marks of the size; fold marks and numbers on used strips only | One rule, and the cuts stay the same |
 | Where is the strip number? (normally asked) | About 2 mm from the fold beside one fold mark | As the `sheets` mock state shows, hidden once nested |
-| Where are cover marks? (normally asked) | Outside the 3 mm overrun, 5 mm long, outward | None may stay on the cover |
+| Where are cover marks? (normally asked) | Outside the 3 mm overrun, 5 mm long, outward; also corner marks on the trim, 5 mm inward | The corner marks stay as cut guides after an earlier cut; short ones may show on the cover |
+| How are cut guides kept after the first cut? (normally asked) | Short marks at each strip corner, also on the cover | The first cut removes the marks near the A4 edge |
 | Page looks at 5 mm margins for A6, A7 and Field Notes? (normally asked) | The row counts and block rules above, from the passport mock | Mock 02 was not redrawn, and the rows fit all sizes |
 | Graph numbers wider than their column? (normally asked) | They get smaller | The 5 mm margin stays clear |
 | Preview scale? (normally asked) | One scale for all sizes, from the mock's A6, shrinking to fit | Sizes look as they are |

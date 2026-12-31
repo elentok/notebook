@@ -82,9 +82,38 @@ function mark(x1: number, y1: number, x2: number, y2: number): Shape {
   return { type: "line", x1, y1, x2, y2, width: 0.2, color: MARK_COLOR }
 }
 
+/** A line this close to the edge of the paper, or closer, is not cut. */
+function isCut(at: number, length: number): boolean {
+  return at >= EDGE && at <= length - EDGE
+}
+
+/** Marks on the cut lines, running inward from each corner of each area. */
+function cornerMarks(areas: Area[], sheet: { width: number; height: number }): Shape[] {
+  /** Where the two marks along the side from `start` to `end` lie, kept off the paper's edge. */
+  const ends = (start: number, end: number, length: number) => {
+    const inside = (at: number) => Math.min(Math.max(at, EDGE), length - EDGE)
+    return [
+      [inside(start), inside(start + MARK)] as const,
+      [inside(end - MARK), inside(end)] as const,
+    ].filter(([from, to]) => to > from)
+  }
+  const marks = areas.flatMap(({ x, y, width, height }) => [
+    ...[x, x + width]
+      .filter((at) => isCut(at, sheet.width))
+      .flatMap((at) =>
+        ends(y, y + height, sheet.height).map(([from, to]) => mark(at, from, at, to)),
+      ),
+    ...[y, y + height]
+      .filter((at) => isCut(at, sheet.height))
+      .flatMap((at) => ends(x, x + width, sheet.width).map(([from, to]) => mark(from, at, to, at))),
+  ])
+  // Strips that touch share marks.
+  return [...new Map(marks.map((line) => [JSON.stringify(line), line])).values()]
+}
+
 function cutMarks(places: Area[]): Shape[] {
   const lines = (edges: number[], length: number) =>
-    [...new Set(edges)].filter((at) => at >= EDGE && at <= length - EDGE)
+    [...new Set(edges)].filter((at) => isCut(at, length))
   const xs = lines(
     places.flatMap(({ x, width }) => [x, x + width]),
     A4.width,
@@ -157,7 +186,10 @@ export function layoutSheet(notebook: Notebook, sheetIndex: number, side: Side):
   const book = bookPages(notebook)
   const { turned, places } = stripPlaces(notebook.size)
   const front = side === "front"
-  const shapes: Shape[] = front && sheetIndex < sheetCount(notebook) ? cutMarks(places) : []
+  const shapes: Shape[] =
+    front && sheetIndex < sheetCount(notebook)
+      ? [...cutMarks(places), ...cornerMarks(places, A4)]
+      : []
 
   for (const { number, x, y, turn } of sheetPages(notebook, sheetIndex, side)) {
     const page = layoutPage(notebook, book[number - 1]!)
@@ -193,5 +225,8 @@ export function layoutCoverSheet(notebook: Notebook, picture: Picture | null): D
   for (const y of [top, bottom]) {
     shapes.push(mark(left - FAR, y, left - NEAR, y), mark(right + NEAR, y, right + FAR, y))
   }
+  shapes.push(
+    ...cornerMarks([{ x: left, y: top, width: cover.width, height: cover.height }], sheet),
+  )
   return { ...sheet, shapes }
 }

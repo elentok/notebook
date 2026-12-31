@@ -17,6 +17,8 @@ const SHEETS: Record<
     page: { width: number; height: number }
     strips: [number, number][]
     cuts: { x: number[]; y: number[] }
+    /** Where the corner marks start and end, along the cut lines that run down and across. */
+    corners: { down: [number, number][]; across: [number, number][] }
     /** Where the two fold marks of each strip start, along the fold. */
     folds: [number, number][]
   }
@@ -28,6 +30,8 @@ const SHEETS: Record<
       [0, 148.5],
     ],
     cuts: { x: [], y: [148.5] },
+    // The one cut runs from edge to edge, so its corners are too close to the edge.
+    corners: { down: [], across: [] },
     folds: [
       [5, 143.5],
       [148.5, 287],
@@ -40,6 +44,18 @@ const SHEETS: Record<
       [16, 148.5],
     ],
     cuts: { x: [16, 194], y: [8.5, 148.5, 288.5] },
+    corners: {
+      down: [
+        [8.5, 13.5],
+        [143.5, 148.5],
+        [148.5, 153.5],
+        [283.5, 288.5],
+      ],
+      across: [
+        [16, 21],
+        [189, 194],
+      ],
+    },
     folds: [
       [8.5, 143.5],
       [148.5, 283.5],
@@ -52,6 +68,18 @@ const SHEETS: Record<
       [16, 148.5],
     ],
     cuts: { x: [16, 194], y: [24.5, 148.5, 272.5] },
+    corners: {
+      down: [
+        [24.5, 29.5],
+        [143.5, 148.5],
+        [148.5, 153.5],
+        [267.5, 272.5],
+      ],
+      across: [
+        [16, 21],
+        [189, 194],
+      ],
+    },
     folds: [
       [24.5, 143.5],
       [148.5, 267.5],
@@ -66,6 +94,18 @@ const SHEETS: Record<
       [105, 148.5],
     ],
     cuts: { x: [105], y: [148.5] },
+    corners: {
+      down: [
+        [5, 5.5],
+        [143.5, 148.5],
+        [148.5, 153.5],
+        [291.5, 292],
+      ],
+      across: [
+        [100, 105],
+        [105, 110],
+      ],
+    },
     folds: [
       [5, 100],
       [105, 200],
@@ -132,7 +172,7 @@ function placed(
 
 /** Everything a sheet side should hold, worked out from the sheet rules. */
 function expected(book: Notebook, sheetIndex: number, side: Side): Shape[] {
-  const { page, strips, cuts, folds } = SHEETS[book.size]
+  const { page, strips, cuts, corners, folds } = SHEETS[book.size]
   const pages = bookPages(book)
   const turned = book.size === "a7"
   const front = side === "front"
@@ -140,6 +180,8 @@ function expected(book: Notebook, sheetIndex: number, side: Side): Shape[] {
   if (front) {
     for (const x of cuts.x) shapes.push(line(x, 5, x, 10), line(x, 287, x, 292))
     for (const y of cuts.y) shapes.push(line(5, y, 10, y), line(200, y, 205, y))
+    for (const x of cuts.x) shapes.push(...corners.down.map(([a, b]) => line(x, a, x, b)))
+    for (const y of cuts.y) shapes.push(...corners.across.map(([a, b]) => line(a, y, b, y)))
   }
   strips.forEach(([x, y], slot) => {
     const i = sheetIndex * strips.length + slot
@@ -289,6 +331,9 @@ describe.each(SIZE_NAMES)("cover sheet on %s", (size) => {
       line(x - 8, at, x - 3, at),
       line(right + 3, at, right + 8, at),
     ]),
+    // On the trim lines, inward from each corner.
+    ...[x, right].flatMap((at) => [line(at, y, at, y + 5), line(at, bottom - 5, at, bottom)]),
+    ...[y, bottom].flatMap((at) => [line(x, at, x + 5, at), line(right - 5, at, right, at)]),
   ]
 
   it.each([
