@@ -1,3 +1,15 @@
 {
-  "checks": {}
+  "checks": {
+    "setup": ["pnpm install --frozen-lockfile", "pnpm exec playwright install chromium"],
+    "format": {
+      "changed": "pnpm exec biome format --no-errors-on-unmatched --files-ignore-unknown=true {files}",
+      "full": "pnpm exec biome format"
+    },
+    "lint": {
+      "changed": "pnpm exec biome lint --no-errors-on-unmatched --files-ignore-unknown=true {files}",
+      "full": "pnpm exec biome lint"
+    },
+    "typecheck": "pnpm exec tsc --noEmit",
+    "test": "pnpm exec vitest run"
+  }
 }

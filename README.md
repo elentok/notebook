@@ -1,1 +1,45 @@
-Notebook
+# Notebook
+
+Make printable notebooks in the browser.
+
+## Install
+
+You need Node 24 and pnpm.
+
+```sh
+pnpm install
+pnpm exec playwright install chromium
+```
+
+## Start
+
+```sh
+pnpm run start
+```
+
+This builds the page and serves it at <http://127.0.0.1:4178>. It fails if the port is taken.
+
+## Test
+
+```sh
+pnpm run test   # unit tests (Vitest)
+pnpm run e2e    # browser tests (Playwright), starts its own server
+```
+
+Stop `pnpm run start` before `pnpm run e2e`, because both use port 4178.
+
+## Check
+
+```sh
+gx check         # changed files: format, lint, typecheck, unit tests
+gx check --full  # the whole repo
+```
+
+## Deploy
+
+```sh
+pnpm run deploy
+```
+
+This builds the page and uploads it to the Cloudflare Pages project `notebook`. It needs your
+Cloudflare login.
