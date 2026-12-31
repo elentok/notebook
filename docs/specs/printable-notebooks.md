@@ -67,9 +67,10 @@ The approved mocks hold the words of every message and label. The builder screen
 ### One layout step
 
 - One pure layout step turns a notebook into shapes, pictures and words placed in millimetres: each page, each sheet side and the cover. The preview and both PDFs are drawn from it.
-- The font is Arimo, regular and bold, shipped with the page (static TTF files). The preview uses the same font and draws with no kerning.
+- The font is Saira, regular and bold (static TTF files), with Arimo as a backup for letters Saira lacks. Both are shipped with the page. The preview uses the same fonts and draws with no kerning.
+- The app's own buttons, menus, headings, fields and dialogs use Saira, with Arimo as a backup.
 - Words that do not fit their space get smaller, using the real font widths. This holds for habit names, cover label words and graph scale numbers.
-- Printed words are English. Right-to-left text is not supported. A character that Arimo lacks prints as an empty box.
+- Printed words are English. Right-to-left text is not supported. A character that neither font has, such as an emoji, prints as an empty box.
 - Print is black and grey.
 
 ### Sizes and page rules
@@ -530,7 +531,7 @@ Choices marked "normally asked" set a look or words, or add something the Person
 - Extra: offline use and installing the website as an app.
 - Extra: readable names for the two downloaded PDF files.
 - Extra: a "try saving again" button after a save error. The next change tries again.
-- Rare case: a warning for characters the font lacks, such as emoji. They print as an empty box.
+- Rare case: a warning for characters the fonts lack, such as emoji. They print as an empty box.
 - Rare case: a warning when a zoomed picture will print less sharp.
 - Rare case: handling storage that gets blocked while the page is already open.
 - Rare case: inner margin correction for thick notebooks. Trimming the open edge is optional.
