@@ -1,6 +1,53 @@
 import { expect, test } from "@playwright/test"
 import { readStores, seed } from "./seed"
 
+test("Duplicate", async ({ page }) => {
+  const cards = page.getByRole("listitem")
+  const duplicate = cards
+    .filter({ has: page.getByText("Summer 2027", { exact: true }) })
+    .getByRole("button", { name: "Duplicate" })
+  const both = [/^Summer 2027 \(1\).*12 pages/, /^Summer 2027(?! \().*12 pages/]
+  // After the seeded notebook's date, so that the copy is the newer one.
+  await page.clock.setFixedTime("2027-02-01T00:00:00.000Z")
+  await seed(page, "basic-cover")
+
+  await duplicate.click()
+  await expect(cards).toHaveText(both)
+  await expect(page.locator('[data-mock-part="message"]')).toHaveCount(0)
+
+  await page.reload()
+  await expect(cards).toHaveText(both)
+  const { notebooks, pictures } = await readStores(page)
+  const rest = notebooks.map(({ id, createdAt, name, revision, ...content }) => content)
+  expect(rest[0]).toStrictEqual(rest[1])
+  expect(pictures).toHaveLength(2)
+  const [first, second] = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("printable-notebooks")
+      request.onsuccess = () => resolve(request.result)
+    })
+    const blobs = await new Promise<Blob[]>((resolve) => {
+      const request = db.transaction("pictures").objectStore("pictures").getAll()
+      request.onsuccess = () => resolve(request.result)
+    })
+    db.close()
+    return Promise.all(blobs.map(async (blob) => [...new Uint8Array(await blob.arrayBuffer())]))
+  })
+  expect(first).toEqual(second)
+
+  // As with full storage.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("full", "QuotaExceededError")
+    }
+  })
+  await duplicate.click()
+  await expect(page.getByRole("alert").filter({ hasText: "not duplicated" })).toHaveText(
+    "This notebook was not duplicated. The browser storage is full. Delete a notebook or free space on the Mac.",
+  )
+  await expect(cards).toHaveCount(2)
+})
+
 test("Notebooks", async ({ page }) => {
   const heading = (name: string) => page.getByRole("heading", { name, exact: true })
   const add = page.getByRole("button", { name: "+ New notebook" })

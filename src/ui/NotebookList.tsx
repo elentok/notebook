@@ -26,11 +26,13 @@ type Props = {
   onOpen: (id: string) => void
   onChange: (notebook: Notebook) => void
   onDelete: (id: string) => void
+  onDuplicate: (notebook: Notebook) => void
   onLoad: (file: File) => void
 }
 
 export function NotebookList(props: Props) {
-  const { alerts, notebooks, takeFocus, onCreate, onOpen, onChange, onDelete, onLoad } = props
+  const { alerts, notebooks, takeFocus, onCreate, onOpen, onChange, onDelete } = props
+  const { onDuplicate, onLoad } = props
   const empty = notebooks?.length === 0
   const newButtonRef = useRef<HTMLButtonElement>(null)
   // The delete dialog leaves with its card, so it has no button to give the focus back to.
@@ -118,6 +120,9 @@ export function NotebookList(props: Props) {
                       onClick={() => void saveToFile(notebook)}
                     >
                       Save to file
+                    </Button>
+                    <Button variant="outline" onClick={() => onDuplicate(notebook)}>
+                      Duplicate
                     </Button>
                     <RenameDialog
                       name={notebook.name}

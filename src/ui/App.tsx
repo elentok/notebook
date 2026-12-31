@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
 } from "react"
 import { type Refusal, readBackup } from "../backup/backup"
+import { copyName } from "../notebook/copyName"
 import type { Notebook } from "../notebook/types"
 import {
   addNotebook,
@@ -16,6 +17,7 @@ import {
   newestFirst,
   newNotebook,
   openNotebooks,
+  pictureOf,
   type Start,
   saveFailed,
   saveNotebook,
@@ -53,6 +55,15 @@ const notLoaded = (reason: keyof typeof REFUSALS): Notice => ({
     </>
   ),
 })
+
+const NOT_DUPLICATED: Notice = {
+  tone: "error",
+  content: (
+    <>
+      <b>This notebook was not duplicated.</b> {REFUSALS["storage-full"]}
+    </>
+  ),
+}
 
 /** The list with what storage holds now for `id`; a null `entry` is deleted. */
 function replaced(all: Entry[], id: string, entry: Entry | null): Entry[] {
@@ -134,6 +145,15 @@ export function App() {
     setNotice(info(`“${added.name}” was loaded as a new notebook.`))
   }
 
+  const duplicate = async (notebook: Notebook) => {
+    setNotice(null)
+    const names = notebooks?.map((old) => old.name) ?? []
+    const copy = { ...notebook, name: copyName(notebook.name, names) }
+    const added = await addNotebook(copy, pictureOf(notebook.id))
+    if (!added) return setNotice(NOT_DUPLICATED)
+    setNotebooks((all) => all && replaced(all, added.id, added))
+  }
+
   if (failure) return <BlockedStart failure={failure} />
 
   const alerts = (
@@ -168,6 +188,7 @@ export function App() {
       takeFocus={hasNavigated}
       onOpen={show}
       onChange={change}
+      onDuplicate={(notebook) => void duplicate(notebook)}
       onLoad={(file) => void load(file)}
       onDelete={(id) => {
         setNotebooks((all) => all?.filter((notebook) => notebook.id !== id) ?? null)
