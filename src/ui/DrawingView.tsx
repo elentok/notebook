@@ -1,20 +1,12 @@
 import { useId } from "react"
-import { FONTS, fontRuns } from "../layout/font"
+import { FAMILIES, FONTS, fontRuns } from "../layout/font"
 import type { Area, Drawing, Shape } from "../layout/shapes"
 
 /** One scale for all sizes: an A6 page, 105 mm wide, is 330 px. */
 export const PX_PER_MM = 330 / 105
 
 /** The CSS for the drawings' fonts, in the order the layout tries them. */
-export const FONT_FAMILY = FONTS.map((face) => face.family).join(", ")
-
-// The files the layout measures with and the PDF embeds. jsdom has no FontFace.
-if (typeof FontFace !== "undefined") {
-  for (const { family, regular, bold } of FONTS) {
-    document.fonts.add(new FontFace(family, regular as BufferSource, { weight: "400" }))
-    document.fonts.add(new FontFace(family, bold as BufferSource, { weight: "700" }))
-  }
-}
+export const FONT_FAMILY = FAMILIES.join(", ")
 
 type Props = {
   drawing: Drawing

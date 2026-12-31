@@ -1,24 +1,51 @@
 import * as fontkit from "fontkit"
-import arimoBold from "../fonts/Arimo-Bold.ttf?inline"
-import arimoRegular from "../fonts/Arimo-Regular.ttf?inline"
-// Inlined, so that layout can measure at once, with no loading step.
-import sairaBold from "../fonts/Saira-Bold.ttf?inline"
-import sairaRegular from "../fonts/Saira-Regular.ttf?inline"
+import arimoBold from "../fonts/Arimo-Bold.ttf"
+import arimoRegular from "../fonts/Arimo-Regular.ttf"
+import sairaBold from "../fonts/Saira-Bold.ttf"
+import sairaRegular from "../fonts/Saira-Regular.ttf"
 
 /** A font's two TTF files, as the PDF embeds them and the preview loads them. */
 export type Face = { family: string; regular: Uint8Array; bold: Uint8Array }
 
-const decode = (dataUrl: string) =>
-  Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (c) => c.charCodeAt(0))
-
 /** Each letter is drawn with the first of these that has it. */
-export const FONTS: readonly Face[] = [
-  { family: "Saira", regular: decode(sairaRegular), bold: decode(sairaBold) },
-  { family: "Arimo", regular: decode(arimoRegular), bold: decode(arimoBold) },
+const SOURCES = [
+  { family: "Saira", regular: sairaRegular, bold: sairaBold },
+  { family: "Arimo", regular: arimoRegular, bold: arimoBold },
 ]
 
+export const FAMILIES: readonly string[] = SOURCES.map((source) => source.family)
+
+/** Empty until `loadFonts` is done. */
+export const FONTS: Face[] = []
+let opened: { regular: fontkit.Font; bold: fontkit.Font }[] = []
+
 const open = (bytes: Uint8Array) => fontkit.create(bytes as Buffer) as fontkit.Font
-const opened = FONTS.map(({ regular, bold }) => ({ regular: open(regular), bold: open(bold) }))
+
+async function download(url: string): Promise<Uint8Array> {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${url}: ${response.status}`)
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+/** Must be done before anything is measured or drawn. */
+export async function loadFonts(read = download): Promise<void> {
+  const faces = await Promise.all(
+    SOURCES.map(async ({ family, regular, bold }) => ({
+      family,
+      regular: await read(regular),
+      bold: await read(bold),
+    })),
+  )
+  opened = faces.map(({ regular, bold }) => ({ regular: open(regular), bold: open(bold) }))
+  FONTS.splice(0, FONTS.length, ...faces)
+
+  // The browser draws with the same files. Node and jsdom have no FontFace.
+  if (typeof FontFace === "undefined") return
+  for (const { family, regular, bold } of faces) {
+    document.fonts.add(new FontFace(family, regular as BufferSource, { weight: "400" }))
+    document.fonts.add(new FontFace(family, bold as BufferSource, { weight: "700" }))
+  }
+}
 
 // The PDF writer sets right to left only within one run, so a Hebrew phrase is not split.
 const HEBREW = /(\p{Script=Hebrew}(?:[\p{Script=Hebrew}\p{M}\s\p{P}]*[\p{Script=Hebrew}\p{M}])?)/u

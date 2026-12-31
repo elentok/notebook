@@ -2,10 +2,12 @@ import { Box, Button, Dialog, Flex, List, Text } from "@chakra-ui/react"
 import { type ReactElement, useCallback, useEffect, useId, useState } from "react"
 import { toPicture } from "../cover/picture"
 import type { Notebook } from "../notebook/types"
-import { makeCoverPdf, makePagesPdf } from "../pdf/pdf"
 import { Modal } from "./Modal"
 
 const FAILED = "The PDF could not be made. Try again."
+
+// The PDF writer is large, so it loads only when a file is first made.
+const loadPdf = () => import("../pdf/pdf")
 
 const STEPS = [
   "Print the pages on A4: two-sided, flip on the long edge.",
@@ -52,7 +54,7 @@ function Files({ notebook, picture }: Pick<Props, "notebook" | "picture">) {
   const messageId = useId()
   const pages = usePdf(
     "pages",
-    useCallback(() => makePagesPdf(notebook), [notebook]),
+    useCallback(async () => (await loadPdf()).makePagesPdf(notebook), [notebook]),
   )
   const cover = usePdf(
     "cover",
@@ -139,6 +141,7 @@ function PdfLink(props: { url: PdfUrl; describedBy?: string; children: string })
 }
 
 async function makeCover(notebook: Notebook, blob: Blob | null): Promise<Uint8Array> {
+  const { makeCoverPdf } = await loadPdf()
   if (!blob) return makeCoverPdf(notebook, null)
   const picture = await toPicture(blob)
   try {

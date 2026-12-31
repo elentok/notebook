@@ -1,22 +1,36 @@
-import { ChakraProvider, createSystem, defaultConfig, defineConfig } from "@chakra-ui/react"
-import { StrictMode } from "react"
+import { ChakraProvider, createSystem, defaultConfig, defineConfig, Text } from "@chakra-ui/react"
+import { type ReactNode, StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+import { loadFonts } from "./layout/font"
 import { App } from "./ui/App"
 
 const root = document.getElementById("root")
 if (!root) throw new Error("index.html has no #root element")
 
-// DrawingView registers these fonts when `App` is imported.
+// `loadFonts` registers these fonts.
 const appFont = { value: "Saira, Arimo, sans-serif" }
 const system = createSystem(
   defaultConfig,
   defineConfig({ theme: { tokens: { fonts: { body: appFont, heading: appFont } } } }),
 )
 
-createRoot(root).render(
-  <StrictMode>
-    <ChakraProvider value={system}>
-      <App />
-    </ChakraProvider>
-  </StrictMode>,
+const reactRoot = createRoot(root)
+const show = (page: ReactNode) =>
+  reactRoot.render(
+    <StrictMode>
+      <ChakraProvider value={system}>{page}</ChakraProvider>
+    </StrictMode>,
+  )
+
+show(<Text padding="24px">Loading…</Text>)
+loadFonts().then(
+  () => show(<App />),
+  (error) => {
+    console.error(error)
+    show(
+      <Text role="alert" padding="24px">
+        The page could not load its fonts. Reload to try again.
+      </Text>,
+    )
+  },
 )
