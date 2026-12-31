@@ -41,6 +41,14 @@ test("a written backup reads back the same notebook and picture bytes", async ()
   expect(bytes).toEqual(PICTURE)
 })
 
+test("a hidden cover label is kept", async () => {
+  const notebook = { ...NOTEBOOK, cover: { ...NOTEBOOK.cover, hideLabel: true } }
+
+  const read = await readBackup(await writeBackup(notebook, null))
+
+  expect(read).toStrictEqual({ notebook, picture: null })
+})
+
 test("a backup with no picture reads back with none", async () => {
   const read = await readBackup(await writeBackup(NOTEBOOK, null))
 
@@ -56,6 +64,9 @@ test("what is not a whole notebook file of this format is refused", async () => 
     "truncated file": good.slice(0, good.length / 2),
     "another format version": changed({ formatVersion: 0 }),
     "record of a wrong shape": changed({ notebook: { ...NOTEBOOK, pages: "none" } }),
+    "hidden label that is no boolean": changed({
+      notebook: { ...NOTEBOOK, cover: { ...NOTEBOOK.cover, hideLabel: "yes" } },
+    }),
     "no record": changed({ notebook: undefined }),
     "no picture field": changed({ picture: undefined }),
     "picture that is no base64": changed({ picture: "%%%" }),

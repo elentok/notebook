@@ -42,6 +42,8 @@ export type CoverSettings = {
   y: number
   /** 1 to 2.5 */
   zoom: number
+  /** Leaves the cover label off; absent means it is shown */
+  hideLabel?: boolean
 }
 
 export type Notebook = {

@@ -48,6 +48,7 @@ export function isNotebook(record: unknown): record is Notebook {
     Array.isArray(pages) &&
     pages.every(isPage) &&
     hasStrings(cover, "name", "date") &&
-    ["x", "y", "zoom"].every((key) => typeof cover[key] === "number")
+    ["x", "y", "zoom"].every((key) => typeof cover[key] === "number") &&
+    (cover.hideLabel === undefined || typeof cover.hideLabel === "boolean")
   )
 }

@@ -22,7 +22,7 @@ export function layoutCover({ size, cover }: Notebook, picture: Picture | null):
   }
   const shapes: Shape[] = [{ type: "rect", ...area, fill: "#fff" }]
   if (picture) shapes.push(wrapped(picture, cover, area))
-  shapes.push(...label(page.width, height, cover))
+  if (!cover.hideLabel) shapes.push(...label(page.width, height, cover))
   for (const f of [0.25, 0.75]) {
     const y = height * f
     const x = page.width

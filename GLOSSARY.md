@@ -31,7 +31,7 @@ The thick outer wrap of a notebook, with one picture around it and a cover label
 _Avoid_: Cover page, title page
 
 **Cover label**:
-The white box on the front of the cover that holds a name and a date.
+The white box on the front of the cover that holds a name and a date. It can be hidden, for a picture that has its own.
 _Avoid_: Title box, sticker
 
 **Backup file**:

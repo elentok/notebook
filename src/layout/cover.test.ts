@@ -67,6 +67,16 @@ describe.each(SIZE_NAMES)("cover on %s", (size) => {
     ])
   })
 
+  it("leaves the label out when it is hidden, and keeps the staple marks", () => {
+    const drawing = cover(size, { hideLabel: true })
+
+    expect(drawing.rects).toHaveLength(1)
+    expect(drawing.texts).toEqual([])
+    expect(drawing.lines).toMatchObject(staples)
+    // Empty words leave no grey lines either.
+    expect(cover(size, { hideLabel: true, name: "", date: "" }).lines).toMatchObject(staples)
+  })
+
   it("centres the cover's name and date in the label", () => {
     const { texts } = cover(size)
 

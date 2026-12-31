@@ -400,10 +400,13 @@ test("Cover", async ({ page, browser }) => {
     const { x, y, zoom } = sliders(page)
     const name = page.getByRole("textbox", { name: "Name on the cover" })
     const date = page.getByRole("textbox", { name: "Date on the cover" })
+    const show = page.getByRole("checkbox", { name: "Show name and date box" })
+    await expect(show).toBeChecked()
     await page.getByRole("tab", { name: "Cover" }).focus()
     for (const control of [
       page.getByRole("button", { name: "Choose picture…" }),
       page.getByRole("button", { name: "Remove picture" }),
+      show,
       name,
       date,
       x,
@@ -446,6 +449,25 @@ test("Cover", async ({ page, browser }) => {
     await expect(y).toHaveValue("-1")
     await expect(zoom).toHaveValue("2")
     await expect.poll(() => imageBox(page)).toEqual([-219, -3, 432, 324])
+
+    // Hidden: the box and its words go, the staple marks stay, and the text is kept.
+    const label = preview(page).locator("rect[stroke='#333']")
+    await page.getByText("Show name and date box").click()
+    await expect(show).not.toBeChecked()
+    await expect(label).toHaveCount(0)
+    await expect(preview(page).locator("text")).toHaveCount(0)
+    await expect(preview(page).locator("line[stroke='#999']")).toHaveCount(2)
+    await expect(name).toBeDisabled()
+    await expect(date).toBeDisabled()
+    await expect(name).toHaveAccessibleDescription("Show name and date box")
+    await expect.poll(() => coverSettings(page)).toEqual({ ...typed, hideLabel: true })
+    await page.reload()
+    await openNotebook(page, "Summer 2027")
+    await expect(show).not.toBeChecked()
+    await expect(label).toHaveCount(0)
+    await page.getByText("Show name and date box").click()
+    await expect(name).toHaveValue(typed.name)
+    await expectCover(page, { ...a6, words: [typed.name, "2027"] })
   })
 
   await test.step("empty-cover: no pages, a picture and words", async () => {

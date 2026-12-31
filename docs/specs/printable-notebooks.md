@@ -112,7 +112,7 @@ As in `08-cover-look.html`.
 - The cover has the page size, front and back side by side. One picture wraps around both, and runs 3 mm past the trim on all four sides. At the default position its middle lands on the fold.
 - The picture fills that area and the extra is cut off. Zoom is 1x (just fills) to 2.5x. Moving left, right, up and down never leaves a blank area. A new picture starts centred at 1x.
 - With no picture the cover is white.
-- The cover label is a white box with a 1 mm dark border and rounded corners, 76% of the page width and 22% of its height, centred across the front, its top 18% down.
+- The cover label is a white box with a 1 mm dark border and rounded corners, 76% of the page width and 22% of its height, centred across the front, its top 18% down. It is shown unless "Show name and date box" is unchecked; then the picture shows there, in the preview and the cover PDF.
 - The name is bold and the date regular, smaller. An empty box prints a grey line to write on.
 - Two 5 mm staple marks sit on the outside of the fold, centred at one quarter and three quarters of the height.
 
@@ -210,7 +210,7 @@ As in `08-cover-look.html`.
 
 - **Scale.** One scale for all sizes, so a smaller size looks smaller: a page is drawn at the mock's A6 width (330 px for 105 mm), the cover at 600 px for an A6 cover, a sheet at 330 px wide. A preview shrinks, keeping its shape, when the space is smaller.
 - **Pages tab.** Shows one spread with the pager "Pages 2 – 3 of 12". Page 1 and the last page show alone, on their own side, with an empty dashed outline on the other side and "Page 1 of 12". Selecting a row shows its spread. With nothing selected it starts at page 1. The pager does not change the selection.
-- **Cover tab.** The trimmed cover with the fold line and staple marks, then "Choose picture…", "Remove picture", the boxes "Name on the cover" and "Date on the cover", and the sliders "Left and right", "Up and down" and "Zoom". The preview follows each change.
+- **Cover tab.** The trimmed cover with the fold line and staple marks, then "Choose picture…", "Remove picture", the checkbox "Show name and date box" (checked at first, saved with the notebook; unchecked, the two boxes below are off and keep their text), the boxes "Name on the cover" and "Date on the cover", and the sliders "Left and right", "Up and down" and "Zoom". The preview follows each change.
 - **A4 sheets tab.** One side of one page sheet at a time, as it will print (page content and marks), with a "p. 12" label on a light blue tag in the middle of each page, on screen only. A7 pages show turned. Pager "Sheet 1 of 2, front". The cover sheet is not in this view.
 - With no pages, "Pages" and "A4 sheets" show "No pages yet" and "Add lined pages, weeks or a habit page on the left."
 - A pager arrow is off at its end. When pages are removed, the pager moves to the nearest one that exists.
@@ -251,6 +251,7 @@ As in `08-cover-look.html`.
 - **Why a control is off.** No words are added for this. Each reason is on the screen, and a screen reader gets it through the control's description:
   - "Print": the header count "0 pages", which shows on every tab.
   - "Remove picture" and the sliders: there is no picture. Their description is the "Choose picture…" button.
+  - "Name on the cover" and "Date on the cover": "Show name and date box" is unchecked. Their description is its label.
   - A dialog's main button: the empty field, which is marked as required.
   - A PDF link while its file is made: the wait is short and the link turns on by itself. After a failure its description is "The PDF could not be made. Try again."
   - A pager or move arrow at its end needs no description.

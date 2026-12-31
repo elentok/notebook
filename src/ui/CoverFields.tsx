@@ -1,5 +1,5 @@
-import { chakra, Flex, Input } from "@chakra-ui/react"
-import type { ReactNode } from "react"
+import { Checkbox, chakra, Flex, Input } from "@chakra-ui/react"
+import { type ReactNode, useId } from "react"
 import { MAX_COVER_BOX_LENGTH, MAX_COVER_SHIFT, MAX_ZOOM, MIN_ZOOM } from "../notebook/limits"
 import type { CoverSettings } from "../notebook/types"
 
@@ -24,9 +24,22 @@ const SLIDERS = [
 
 /** The words on the cover, and where the picture sits. */
 export function CoverFields({ cover, onChange, chooseId, hasPicture }: Props) {
+  /** Why the two boxes are off, for a screen reader. */
+  const showId = useId()
   return (
     <Flex gap="24px">
       <Column>
+        <Checkbox.Root
+          marginTop="10px"
+          checked={!cover.hideLabel}
+          onCheckedChange={({ checked }) => onChange({ ...cover, hideLabel: checked !== true })}
+        >
+          <Checkbox.HiddenInput />
+          <Checkbox.Control />
+          <Checkbox.Label id={showId} fontSize="12px" fontWeight="bold">
+            Show name and date box
+          </Checkbox.Label>
+        </Checkbox.Root>
         {BOXES.map(([key, label]) => (
           <Label key={key} text={label}>
             <Input
@@ -39,6 +52,8 @@ export function CoverFields({ cover, onChange, chooseId, hasPicture }: Props) {
               borderRadius="6px"
               value={cover[key]}
               maxLength={MAX_COVER_BOX_LENGTH}
+              disabled={cover.hideLabel}
+              aria-describedby={cover.hideLabel ? showId : undefined}
               onChange={(event) => onChange({ ...cover, [key]: event.target.value })}
             />
           </Label>
