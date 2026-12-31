@@ -43,3 +43,10 @@ pnpm run deploy
 
 This builds the page and uploads it to the Cloudflare Pages project `notebook`. It needs your
 Cloudflare login.
+
+## License
+
+The code is under the [MIT License](LICENSE).
+
+The fonts in `src/fonts/` are not. They use the SIL Open Font License 1.1:
+[Arimo](src/fonts/OFL.txt) and [Saira](src/fonts/Saira-OFL.txt).
