@@ -31,8 +31,10 @@ Stop `pnpm run start` before `pnpm run e2e`, because both use port 4178.
 ## Check
 
 ```sh
-gx check         # changed files: format, lint, typecheck, unit tests
-gx check --full  # the whole repo
+pnpm exec biome format   # formatting (fix with: pnpm run format)
+pnpm run lint
+pnpm exec tsc --noEmit   # type check
+pnpm run test
 ```
 
 ## Deploy
@@ -50,3 +52,7 @@ The code is under the [MIT License](LICENSE).
 
 The fonts in `src/fonts/` are not. They use the SIL Open Font License 1.1:
 [Arimo](src/fonts/OFL.txt) and [Saira](src/fonts/Saira-OFL.txt).
+
+---
+
+Built using [GX](https://gx.elentok.com).
