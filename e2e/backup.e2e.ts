@@ -51,7 +51,8 @@ test("Backup", async ({ page }, testInfo) => {
   const cards = page.getByRole("listitem")
   const message = page.getByRole("alert")
   const loaded = "“Summer 2027” was loaded as a new notebook."
-  await expect(cards.getByRole("button")).toHaveText(["Open", "Save to file", "Rename", "Delete"])
+  const buttons = ["Open", "Save to file", "Duplicate", "Rename", "Delete"]
+  await expect(cards.getByRole("button")).toHaveText(buttons)
   const file = await save(page, cards, "Summer 2027.notebook")
   await expect(message).toHaveCount(0)
 
