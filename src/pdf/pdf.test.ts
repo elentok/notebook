@@ -1,18 +1,14 @@
-import { readFileSync } from "node:fs"
 import { Duplex, PDFDict, PDFDocument, PDFName, PrintScaling } from "@cantoo/pdf-lib"
 import { getDocument, OPS, Util, VerbosityLevel } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { describe, expect, it } from "vitest"
 import type { Picture } from "../layout/cover"
+import { measureText } from "../layout/font"
 import { layoutCoverSheet, layoutSheet } from "../layout/sheets"
 import type { Drawing } from "../layout/shapes"
 import type { Notebook, PageEntry, Size } from "../notebook/types"
 import { makeCoverPdf, makePagesPdf } from "./pdf"
 
 const SIZE_NAMES = ["a6", "a7", "field-notes", "passport"] as const
-
-const font = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`../fonts/Arimo-${name}.ttf`, import.meta.url)))
-const FONTS = { regular: font("Regular"), bold: font("Bold") }
 
 /** An 8 by 6 JPEG of one colour. */
 const JPEG =
@@ -249,7 +245,7 @@ describe.each(SIZE_NAMES)("pages PDF on %s", (size) => {
     "puts %i pages in strip order, each back behind its front",
     async (count) => {
       const pages = Array.from({ length: count }, (_, i) => graph(`p${i + 1}`))
-      const bytes = await makePagesPdf(notebook(size, pages), FONTS)
+      const bytes = await makePagesPdf(notebook(size, pages))
 
       const read_ = await read(bytes)
       const perSheet = SHEETS[size].strips.length
@@ -274,7 +270,7 @@ describe.each(SIZE_NAMES)("pages PDF on %s", (size) => {
 
   it("draws the sheet layout on A4 portrait pages, preset for two sides", async () => {
     const book = notebook(size, MIXED)
-    const bytes = await makePagesPdf(book, FONTS)
+    const bytes = await makePagesPdf(book)
 
     const { sizes, duplex, scaling, fontsPerPage } = await setup(bytes)
     const pages = await read(bytes)
@@ -294,11 +290,36 @@ describe.each(SIZE_NAMES)("pages PDF on %s", (size) => {
   })
 })
 
+describe("backup font", () => {
+  // A6 names are upright; A7 ones are turned a quarter, each way.
+  it.each(["a6", "a7"] as const)("draws each run after the one before it on %s", async (size) => {
+    const book = notebook(size, [graph("Trip Ждун"), graph("p2"), graph("p3"), graph("p4")])
+
+    const pages = await read(await makePagesPdf(book))
+
+    let found = 0
+    pages.forEach((page) => {
+      page.texts.forEach((first, i) => {
+        if (first.text !== "Trip ") return
+        const next = page.texts[i + 1]!
+        const along = measureText(first.text, first.size, true)
+        const turn = (first.angle * Math.PI) / 180
+        expect(next.text).toBe("Ждун")
+        expect(next.angle).toBe(first.angle)
+        expect(next.x).toBeCloseTo(first.x + along * Math.cos(turn), 2)
+        expect(next.y).toBeCloseTo(first.y + along * Math.sin(turn), 2)
+        found++
+      })
+    })
+    expect(found).toBe(3)
+  })
+})
+
 describe("font embedding", () => {
   it("embeds only the letters used", async () => {
     const pages = Array.from({ length: 8 }, (_, i) => graph(`p${i + 1}`))
 
-    const bytes = await makePagesPdf(notebook("a6", pages), FONTS)
+    const bytes = await makePagesPdf(notebook("a6", pages))
 
     expect((await setup(bytes)).sizes).toHaveLength(2)
     // About 25 KB with subsets and 590 KB with the full fonts.
@@ -314,7 +335,7 @@ describe.each(SIZE_NAMES)("cover PDF on %s", (size) => {
   ])("draws one A4 landscape page with %s", async (_, picture) => {
     const book = notebook(size, [], { name: "Łódź summer", date: "June – July" })
 
-    const bytes = await makeCoverPdf(book, picture, FONTS)
+    const bytes = await makeCoverPdf(book, picture)
 
     const { sizes, duplex, scaling, fontsPerPage } = await setup(bytes)
     const pages = await read(bytes)

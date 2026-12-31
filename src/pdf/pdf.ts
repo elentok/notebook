@@ -5,6 +5,7 @@ import {
   Duplex,
   endPath,
   PDFDocument,
+  type PDFFont,
   type PDFImage,
   type PDFPage,
   popGraphicsState,
@@ -15,7 +16,7 @@ import {
 } from "@cantoo/pdf-lib"
 import * as fontkit from "fontkit"
 import type { Picture } from "../layout/cover"
-import type { Fonts } from "../layout/font"
+import { FONTS, fontRuns, measureText } from "../layout/font"
 import type { Area, Drawing } from "../layout/shapes"
 import { layoutCoverSheet, layoutSheet } from "../layout/sheets"
 import { sheetCount } from "../notebook/pages"
@@ -31,14 +32,19 @@ function color(hex: string) {
   return rgb(r!, g!, b!)
 }
 
-async function newDocument(fonts: Fonts) {
+async function newDocument() {
   const doc = await PDFDocument.create()
   doc.registerFontkit(fontkit as never)
-  const regular = await doc.embedFont(fonts.regular, { subset: true })
-  const bold = await doc.embedFont(fonts.bold, { subset: true })
+  // Embedded when first used, so that a file holds only the fonts it needs.
+  const embedded = new Map<Uint8Array, PDFFont>()
+  const embed = async (bytes: Uint8Array) => {
+    const font = embedded.get(bytes) ?? (await doc.embedFont(bytes, { subset: true }))
+    embedded.set(bytes, font)
+    return font
+  }
 
   /** Adds a page with the drawing on it. `images` holds each image shape's `src`. */
-  function draw(drawing: Drawing, images = new Map<string, PDFImage>()) {
+  async function draw(drawing: Drawing, images = new Map<string, PDFImage>()) {
     const page: PDFPage = doc.addPage([pt(drawing.width), pt(drawing.height)])
     // PDF counts from the bottom left. This is the only place that turns the drawing over.
     const up = (y: number) => pt(drawing.height - y)
@@ -49,8 +55,8 @@ async function newDocument(fonts: Fonts) {
       height: pt(height),
     })
     // Not `page.setFont`: it adds a new font entry to the page on every change.
-    const keys = new Map<typeof regular, ReturnType<PDFPage["node"]["newFontDictionary"]>>()
-    const keyOf = (font: typeof regular) => {
+    const keys = new Map<PDFFont, ReturnType<PDFPage["node"]["newFontDictionary"]>>()
+    const keyOf = (font: PDFFont) => {
       const key = keys.get(font) ?? page.node.newFontDictionary(font.name, font.ref)
       keys.set(font, key)
       return key
@@ -75,20 +81,26 @@ async function newDocument(fonts: Fonts) {
           borderWidth: pt(shape.strokeWidth ?? 0),
         })
       } else if (shape.type === "text") {
-        const font = shape.bold ? bold : regular
-        page.pushOperators(
-          ...drawText(font.encodeText(shape.text), {
-            font: keyOf(font),
-            size: pt(shape.size),
-            color: color(shape.color),
-            x: pt(shape.x),
-            y: up(shape.y),
-            // PDF turns the other way round.
-            rotate: degrees(-(shape.angle ?? 0)),
-            xSkew: degrees(0),
-            ySkew: degrees(0),
-          }),
-        )
+        const turn = ((shape.angle ?? 0) * Math.PI) / 180
+        // How far along the baseline the next run starts.
+        let along = 0
+        for (const run of fontRuns(shape.text, shape.bold)) {
+          const font = await embed(FONTS[run.font]![shape.bold ? "bold" : "regular"])
+          page.pushOperators(
+            ...drawText(font.encodeText(run.text), {
+              font: keyOf(font),
+              size: pt(shape.size),
+              color: color(shape.color),
+              x: pt(shape.x + along * Math.cos(turn)),
+              y: up(shape.y + along * Math.sin(turn)),
+              // PDF turns the other way round.
+              rotate: degrees(-(shape.angle ?? 0)),
+              xSkew: degrees(0),
+              ySkew: degrees(0),
+            }),
+          )
+          along += measureText(run.text, shape.size, shape.bold)
+        }
       } else {
         const area = box(shape.clip ?? shape)
         page.pushOperators(
@@ -114,11 +126,11 @@ async function newDocument(fonts: Fonts) {
 }
 
 /** One A4 portrait page for each sheet side: sheet 1 front, sheet 1 back, sheet 2 front and so on. */
-export async function makePagesPdf(notebook: Notebook, fonts: Fonts): Promise<Uint8Array> {
-  const { draw, save } = await newDocument(fonts)
+export async function makePagesPdf(notebook: Notebook): Promise<Uint8Array> {
+  const { draw, save } = await newDocument()
   for (let sheet = 0; sheet < sheetCount(notebook); sheet++) {
-    draw(layoutSheet(notebook, sheet, "front"))
-    draw(layoutSheet(notebook, sheet, "back"))
+    await draw(layoutSheet(notebook, sheet, "front"))
+    await draw(layoutSheet(notebook, sheet, "back"))
   }
   return save(Duplex.DuplexFlipLongEdge)
 }
@@ -127,14 +139,13 @@ export async function makePagesPdf(notebook: Notebook, fonts: Fonts): Promise<Ui
 export async function makeCoverPdf(
   notebook: Notebook,
   picture: Picture | null,
-  fonts: Fonts,
 ): Promise<Uint8Array> {
-  const { doc, draw, save } = await newDocument(fonts)
+  const { doc, draw, save } = await newDocument()
   const images = new Map<string, PDFImage>()
   if (picture) {
     const jpeg = await (await fetch(picture.src)).arrayBuffer()
     images.set(picture.src, await doc.embedJpg(jpeg))
   }
-  draw(layoutCoverSheet(notebook, picture), images)
+  await draw(layoutCoverSheet(notebook, picture), images)
   return save(Duplex.Simplex)
 }

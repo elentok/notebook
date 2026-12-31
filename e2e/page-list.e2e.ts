@@ -576,7 +576,7 @@ test("Page list: page looks", async ({ page }) => {
           return `${style.fontFamily} ${style.fontKerning}`
         }),
       )
-    expect([...new Set(fonts)]).toStrictEqual(["Arimo none"])
+    expect([...new Set(fonts)]).toStrictEqual(["Saira, Arimo none"])
   }
 
   await seed(page, "looks")

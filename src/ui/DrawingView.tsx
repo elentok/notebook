@@ -1,15 +1,19 @@
 import { useId } from "react"
-import boldUrl from "../fonts/Arimo-Bold.ttf?inline"
-import regularUrl from "../fonts/Arimo-Regular.ttf?inline"
+import { FONTS, fontRuns } from "../layout/font"
 import type { Area, Drawing, Shape } from "../layout/shapes"
 
 /** One scale for all sizes: an A6 page, 105 mm wide, is 330 px. */
 export const PX_PER_MM = 330 / 105
 
+/** The CSS for the drawings' fonts, in the order the layout tries them. */
+export const FONT_FAMILY = FONTS.map((face) => face.family).join(", ")
+
 // The files the layout measures with and the PDF embeds. jsdom has no FontFace.
 if (typeof FontFace !== "undefined") {
-  document.fonts.add(new FontFace("Arimo", `url(${regularUrl})`, { weight: "400" }))
-  document.fonts.add(new FontFace("Arimo", `url(${boldUrl})`, { weight: "700" }))
+  for (const { family, regular, bold } of FONTS) {
+    document.fonts.add(new FontFace(family, regular as BufferSource, { weight: "400" }))
+    document.fonts.add(new FontFace(family, bold as BufferSource, { weight: "700" }))
+  }
 }
 
 type Props = {
@@ -34,7 +38,7 @@ export function DrawingView({ drawing, area, pxPerMm = PX_PER_MM }: Props) {
         display: "block",
         maxWidth: "100%",
         height: "auto",
-        fontFamily: "Arimo",
+        fontFamily: FONT_FAMILY,
         fontKerning: "none",
       }}
     >
@@ -82,7 +86,17 @@ function ShapeView({ shape }: { shape: Shape }) {
           // Keeps runs of spaces, which the PDF draws too.
           xmlSpace="preserve"
         >
-          {shape.text}
+          {/* Each backup run names its font, so the browser picks what the PDF does. */}
+          {fontRuns(shape.text, shape.bold).map((run, index) =>
+            run.font === 0 ? (
+              run.text
+            ) : (
+              // biome-ignore lint/suspicious/noArrayIndexKey: runs have no id and no state
+              <tspan key={index} style={{ fontFamily: FONTS[run.font]!.family }}>
+                {run.text}
+              </tspan>
+            ),
+          )}
         </text>
       )
     case "image":

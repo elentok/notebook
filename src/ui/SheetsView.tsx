@@ -3,7 +3,7 @@ import { useState } from "react"
 import { layoutSheet, sheetPages } from "../layout/sheets"
 import { sheetCount } from "../notebook/pages"
 import type { Notebook } from "../notebook/types"
-import { DrawingView } from "./DrawingView"
+import { DrawingView, FONT_FAMILY } from "./DrawingView"
 import { NoPages } from "./EmptyPreview"
 import { Pager } from "./Pager"
 
@@ -75,7 +75,7 @@ function PageTags({ notebook, index, side, drawing }: TagsProps) {
               textAnchor="middle"
               dominantBaseline="central"
               // Not attributes: the page's `* { font: inherit }` would beat them.
-              style={{ fontFamily: "Arimo", fontSize: 9 }}
+              style={{ fontFamily: FONT_FAMILY, fontSize: 9 }}
             >
               p. {number}
             </text>

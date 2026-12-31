@@ -1,7 +1,6 @@
 import { Box, Button, Dialog, Flex, List, Text } from "@chakra-ui/react"
 import { type ReactElement, useCallback, useEffect, useId, useState } from "react"
 import { toPicture } from "../cover/picture"
-import { FONTS } from "../layout/font"
 import type { Notebook } from "../notebook/types"
 import { makeCoverPdf, makePagesPdf } from "../pdf/pdf"
 import { Modal } from "./Modal"
@@ -53,7 +52,7 @@ function Files({ notebook, picture }: Pick<Props, "notebook" | "picture">) {
   const messageId = useId()
   const pages = usePdf(
     "pages",
-    useCallback(() => makePagesPdf(notebook, FONTS), [notebook]),
+    useCallback(() => makePagesPdf(notebook), [notebook]),
   )
   const cover = usePdf(
     "cover",
@@ -140,10 +139,10 @@ function PdfLink(props: { url: PdfUrl; describedBy?: string; children: string })
 }
 
 async function makeCover(notebook: Notebook, blob: Blob | null): Promise<Uint8Array> {
-  if (!blob) return makeCoverPdf(notebook, null, FONTS)
+  if (!blob) return makeCoverPdf(notebook, null)
   const picture = await toPicture(blob)
   try {
-    return await makeCoverPdf(notebook, picture, FONTS)
+    return await makeCoverPdf(notebook, picture)
   } finally {
     URL.revokeObjectURL(picture.src)
   }
