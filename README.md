@@ -2,6 +2,8 @@
 
 Make printable notebooks in the browser.
 
+You can play with it online at <https://notebook.elentok.com/>.
+
 ## Install
 
 You need Node 24 and pnpm.
