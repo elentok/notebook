@@ -208,4 +208,14 @@ describe("value limits", () => {
   ])("reads the scale %j as %s", (text, scale) => {
     expect(readScale(text)).toBe(scale)
   })
+
+  it.each([
+    ["", null],
+    ["0", 0],
+    ["999", 999],
+    ["1000", undefined],
+    ["-1", undefined],
+  ])("reads the lowest value %j as %s", (text, lowest) => {
+    expect(readScale(text, 0)).toBe(lowest)
+  })
 })

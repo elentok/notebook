@@ -3,6 +3,7 @@ import { useState } from "react"
 import {
   isAcceptedDate,
   isAcceptedMonth,
+  isInOrder,
   MAX_HABIT_NAME_LENGTH,
   readScale,
 } from "../notebook/limits"
@@ -31,7 +32,8 @@ export function EditDialog(props: Props) {
           Edit
         </Button>
       </Dialog.Trigger>
-      <Modal>
+      {/* A graph row has two number fields, so it needs more room. */}
+      <Modal width={props.entry.kind === "graph" ? "550px" : undefined}>
         <Dialog.Context>
           {(dialog) => {
             const onEdit = (entry: PageEntry) => {
@@ -74,8 +76,35 @@ function WeekForm({ entry, first, last, firstDay, onEdit }: WeekProps) {
 
 type HabitsProps = Props & { entry: Extract<PageEntry, { kind: "graph" | "calendar" }> }
 
-/** The fields' text; `scale` stays empty on a calendar. */
-type Draft = { name: string; month: string; scale: string }
+/** The fields' text; `lowest` and `scale` stay empty on a calendar. */
+type Draft = { name: string; month: string; lowest: string; scale: string }
+
+const isOrdered = ({ lowest, scale }: Draft) => isInOrder(readScale(lowest, 0), readScale(scale))
+
+type ScaleFieldProps = {
+  label: string
+  min: number
+  value: string
+  invalid: boolean
+  onChange: (value: string) => void
+}
+
+/** Takes digits only, and no number out of range. */
+function ScaleField({ label, min, value, invalid, onChange }: ScaleFieldProps) {
+  return (
+    <Field.Root width="80px" flexShrink="0" invalid={invalid}>
+      <Field.Label>{label}</Field.Label>
+      <Input
+        inputMode="numeric"
+        value={value}
+        onChange={(event) => {
+          const text = event.target.value.replace(/\D/g, "")
+          if (readScale(text, min) !== undefined) onChange(text)
+        }}
+      />
+    </Field.Root>
+  )
+}
 
 function HabitsForm({ entry, first, onEdit }: HabitsProps) {
   const graph = entry.kind === "graph"
@@ -83,17 +112,20 @@ function HabitsForm({ entry, first, onEdit }: HabitsProps) {
     entry.habits.map((habit) => ({
       name: habit.name,
       month: habit.month,
+      lowest: String((habit as Partial<GraphHabit>).lowest ?? ""),
       scale: String((habit as Partial<GraphHabit>).scale ?? ""),
     })),
   )
   const change = (index: number, changes: Partial<Draft>) =>
     setDrafts(drafts.map((draft, i) => (i === index ? { ...draft, ...changes } : draft)))
 
+  const ordered = drafts.every(isOrdered)
+
   const save = () => {
-    const habits = drafts.map(({ name, month, scale }) => ({
+    const habits = drafts.map(({ name, month, lowest, scale }) => ({
       name: name.trim() === "" ? "" : name,
       month,
-      ...(graph && { scale: readScale(scale) }),
+      ...(graph && { lowest: readScale(lowest, 0), scale: readScale(scale) }),
     }))
     // One habit for each old one, so the count still fits the kind.
     onEdit({ ...entry, habits } as PageEntry)
@@ -103,7 +135,7 @@ function HabitsForm({ entry, first, onEdit }: HabitsProps) {
     <DialogForm
       title={`Habit ${graph ? "graphs" : "calendars"}, page ${first}`}
       action="Done"
-      onSubmit={drafts.every((draft) => isAcceptedMonth(draft.month)) ? save : null}
+      onSubmit={ordered && drafts.every((draft) => isAcceptedMonth(draft.month)) ? save : null}
     >
       {drafts.map((draft, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the places are fixed
@@ -126,23 +158,33 @@ function HabitsForm({ entry, first, onEdit }: HabitsProps) {
             />
           </Flex>
           {graph && (
-            <Field.Root width="80px" flexShrink="0">
-              <Field.Label>Scale up to</Field.Label>
-              <Input
-                inputMode="numeric"
-                value={draft.scale}
-                onChange={(event) => {
-                  const scale = event.target.value.replace(/\D/g, "")
-                  if (readScale(scale) !== undefined) change(index, { scale })
-                }}
+            <>
+              <ScaleField
+                label="Lowest"
+                min={0}
+                value={draft.lowest}
+                invalid={!isOrdered(draft)}
+                onChange={(lowest) => change(index, { lowest })}
               />
-            </Field.Root>
+              <ScaleField
+                label="Highest"
+                min={1}
+                value={draft.scale}
+                invalid={!isOrdered(draft)}
+                onChange={(scale) => change(index, { scale })}
+              />
+            </>
           )}
         </Flex>
       ))}
       <Text fontSize="12px" color="#71717a">
-        Leave a name{graph && " or a scale"} empty to write it by hand.
+        Leave a name{graph && ", or both Lowest and Highest,"} empty to write it by hand.
       </Text>
+      {!ordered && (
+        <Text role="alert" fontSize="12px" color="fg.error">
+          Lowest must be lower than Highest
+        </Text>
+      )}
     </DialogForm>
   )
 }

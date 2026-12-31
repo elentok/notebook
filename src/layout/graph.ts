@@ -15,10 +15,10 @@ const LOOK: Record<Size, { rows: number; nameLine: number }> = {
 const PLOT_LEFT = 10
 const HEAVY = "#777"
 
-/** The smallest of 1, 2, 3, 5, 10, 20… that reaches `scale` in `rows` steps. */
-function scaleStep(scale: number, rows: number): number {
+/** The smallest of 1, 2, 3, 5, 10, 20… that covers `span` in `rows` steps. */
+function scaleStep(span: number, rows: number): number {
   for (let power = 1; ; power *= 10) {
-    const step = [1, 2, 3, 5].find((factor) => factor * power * rows >= scale)
+    const step = [1, 2, 3, 5].find((factor) => factor * power * rows >= span)
     if (step) return step * power
   }
 }
@@ -65,10 +65,13 @@ function block(width: number, size: Size, habit: GraphHabit, top: number): Shape
     }
   }
 
-  if (habit.scale !== null) {
-    const step = scaleStep(habit.scale, rows)
-    for (let i = 0; i <= rows; i++) {
-      const value = String(i * step)
+  const { scale: highest, lowest = null } = habit
+  if (highest !== null || lowest !== null) {
+    const from = lowest ?? 0
+    const step = highest === null ? 0 : scaleStep(highest - from, rows)
+    // With no highest value, only the bottom line has a number.
+    for (let i = 0; i <= (highest === null ? 0 : rows); i++) {
+      const value = String(from + i * step)
       const fitted = fitSize(value, 2.2, false, PLOT_LEFT - 1 - MARGIN)
       shapes.push(words(value, PLOT_LEFT - 1, bottom - i * 5 + 0.8, fitted, 1))
     }

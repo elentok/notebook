@@ -2,6 +2,7 @@ import { isNotebook, isObject } from "../notebook/check"
 import {
   isAcceptedDate,
   isAcceptedMonth,
+  isInOrder,
   isValidName,
   MAX_COVER_BOX_LENGTH,
   MAX_COVER_SHIFT,
@@ -13,7 +14,7 @@ import {
   readScale,
 } from "../notebook/limits"
 import { addedPageCount, MAX_ADDED_PAGES } from "../notebook/pages"
-import type { Notebook, PageEntry } from "../notebook/types"
+import type { GraphHabit, Notebook, PageEntry } from "../notebook/types"
 
 const FORMAT_VERSION = 1
 const SCHEMA_VERSION: Notebook["schemaVersion"] = 1
@@ -90,12 +91,17 @@ function isWithinLimits(notebook: Notebook) {
 function isPageWithinLimits(page: PageEntry) {
   if (page.kind === "lined") return true
   if (page.kind === "week") return isAcceptedDate(page.start)
-  return page.habits.every(
-    (habit) =>
+  return page.habits.every((habit) => {
+    // Both are missing on a calendar.
+    const { scale, lowest } = habit as Partial<GraphHabit>
+    return (
       habit.name.length <= MAX_HABIT_NAME_LENGTH &&
       isAcceptedMonth(habit.month) &&
-      (!("scale" in habit) || readScale(String(habit.scale ?? "")) !== undefined),
-  )
+      readScale(String(scale ?? "")) !== undefined &&
+      readScale(String(lowest ?? ""), 0) !== undefined &&
+      isInOrder(lowest, scale)
+    )
+  })
 }
 
 function toBase64(bytes: Uint8Array): string {

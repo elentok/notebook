@@ -31,9 +31,14 @@ export function isAcceptedDate(text: string): boolean {
   return /^\d{4}-\d\d-(0[1-9]|[12]\d|3[01])$/.test(text) && isAcceptedMonth(text.slice(0, 7))
 }
 
-/** A graph scale: null when empty, undefined when refused. */
-export function readScale(text: string): number | null | undefined {
+/** A graph scale value: null when empty, undefined when refused. */
+export function readScale(text: string, min = 1): number | null | undefined {
   if (text === "") return null
   const scale = Number(text)
-  return /^\d+$/.test(text) && scale >= 1 && scale <= 999 ? scale : undefined
+  return /^\d+$/.test(text) && scale >= min && scale <= 999 ? scale : undefined
+}
+
+/** Whether a graph's two values can go together. An empty one goes with any. */
+export function isInOrder(lowest?: number | null, highest?: number | null): boolean {
+  return lowest == null || highest == null || lowest < highest
 }

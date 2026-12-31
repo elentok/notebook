@@ -124,8 +124,28 @@ describe("habit graph page", () => {
     }
   })
 
+  it.each([
+    ["a7", 60, 80, ["60", "65", "70", "75", "80"]],
+    ["a7", 60, 61, ["60", "61", "62", "63", "64"]],
+    ["a7", 0, 10, ["0", "3", "6", "9", "12"]],
+    ["a7", 998, 999, ["998", "999", "1000", "1001", "1002"]],
+    ["a6", 5, null, ["5"]],
+    ["a6", 0, null, ["0"]],
+    // Only tampered storage has such a pair: it still counts up.
+    ["a7", 80, 60, ["80", "81", "82", "83", "84"]],
+  ] as const)("on %s scales from %i to %s", (size, lowest, scale, values) => {
+    const page = graph(size, { lowest, scale })
+    const numbers = page.scale.slice(0, values.length)
+    const bottom = page.across.find((line) => line.color === "#777")?.y1 as number
+
+    expect(page.scale).toHaveLength(3 * values.length)
+    expect(numbers.map((text) => text.text)).toEqual(values)
+    expect(numbers[0].y).toBeCloseTo(bottom + 0.8)
+    for (const text of numbers) expect(text.x).toBeGreaterThanOrEqual(5 - 0.001)
+  })
+
   it.each(SIZE_NAMES)("on %s prints no scale numbers for an empty scale", (size) => {
-    const page = graph(size, { scale: null })
+    const page = graph(size, { lowest: null, scale: null })
 
     expect(page.across).not.toHaveLength(0)
     expect(page.scale).toEqual([])

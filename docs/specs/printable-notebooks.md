@@ -76,12 +76,12 @@ The approved mocks hold the words of every message and label. The builder screen
 
 - Portrait page sizes: A6 105 × 148 mm, A7 74 × 105 mm, Field Notes 89 × 140 mm, Passport 89 × 124 mm.
 - Every page has a 5 mm margin on every side. Nothing is printed in it, except the marks on a sheet.
-- A page list entry is a lined page, a week (its start date), a graph page (3 habits: name, month, scale or empty) or a calendar page (6 habits: name, month).
+- A page list entry is a lined page, a week (its start date), a graph page (3 habits: name, month, lowest or empty, highest or empty) or a calendar page (6 habits: name, month).
 - Filler pages are lined pages that are worked out from the list and never stored. One goes before a week that would start on a right page (page 1 is a right page, so a week starts on an even page number). More go at the end until the page count is a multiple of 4.
 - The page count includes filler pages. The sheet count is the number of strips (page count ÷ 4) divided by the strips per sheet, rounded up.
 - One rule writes the counts in the editor header and on the list card. Header: "12 pages · 2 sheets + cover", "1 sheet" in the singular, and "0 pages" with no sheet part. Card: "A6 · 12 pages".
 - A notebook holds at most 128 pages added by the Person. A week counts as 2 and filler pages do not count. An add that would pass the limit adds nothing and shows, in the dialog, "Nothing was added. A notebook holds at most 128 pages, and this would make N." The message goes away when a field changes.
-- A notebook name has 1 to 60 characters, a habit name 0 to 20, a cover box 0 to 40. A scale is empty or a whole number from 1 to 999. A name of only spaces counts as empty.
+- A notebook name has 1 to 60 characters, a habit name 0 to 20, a cover box 0 to 40. A graph's lowest value is empty or a whole number from 0 to 999, and its highest value empty or a whole number from 1 to 999. With both filled, the lowest is lower than the highest. A name of only spaces counts as empty.
 - A first day change moves each week to the one that shares six days: one day earlier from Monday to Sunday, one day later from Sunday to Monday.
 - A size change keeps the page list, the typed values and the cover picture position and zoom.
 
@@ -100,7 +100,7 @@ The looks are those of the mocks `02-page-looks.html` (A6, A7, Field Notes) and 
 - **Weekly spread.** Four day blocks on the left page. Three day blocks and a "Notes" block on the right page. The week name is at the top of the left page. Blocks start 11 mm from the top and follow each other with no gap. Spare rows go to the last block of each page. Days read "Mon 28". No week number.
 - **Week name.** "4 – 10 Jan 2027" inside a month, "26 Jan – 1 Feb 2027" across months, "28 Dec – 3 Jan 2027" across years. Only the end year is written.
 - **Habit graph.** Three upright blocks on a page, spread evenly from the top margin to the bottom margin. A block is 5.5 mm for the name, then the rows, then 3 mm for the day numbers. The name is at the top left and the month ("January 2027") at the top right. The plot runs from 10 mm from the left edge to the right margin, with one column per real day of the month over the full width. Every day is numbered on A6. Days 1, 5, 10 and so on are numbered on the other sizes.
-- **Graph scale.** The step is 1, 2, 3 or 5 times a power of ten: the smallest one where step × rows reaches the typed scale. So the top number can be higher than the typed one. An empty scale prints no numbers.
+- **Graph scale.** The bottom line shows the lowest value, or 0 when it is empty, and the numbers go up in even steps. The step is 1, 2, 3 or 5 times a power of ten: the smallest one where lowest + step × rows reaches the highest value. So the top number can be higher than the typed one. With only the lowest value typed, only that number is printed, at the bottom line. With both empty, no numbers are printed.
 - **Habit calendar.** Six on a page, two columns with a 5 mm gap, three rows of blocks spread evenly between the top and bottom margins. A block is 10 mm (name, month, weekday names and the first week row) plus five more week rows. The name is at the top left and the month ("Jan 2027") at the top right, then the weekday names, then six week rows of plain day numbers with no borders. Only days of that month are shown.
 - An empty habit name prints a line to write on.
 - The first day of the week sets the day order in weekly spreads and calendars.
@@ -201,7 +201,7 @@ As in `08-cover-look.html`.
 - "Add habit graphs": "Month" (default the current month) and "One page with 3 graphs."
 - "Add habit calendars": "Month" and "One page with 6 calendars."
 - A new habit page has the chosen month in every place and empty names and scales.
-- "Habit graphs, page 6": three rows of name, month and scale, with "Leave a name or a scale empty to write it by hand." "Habit calendars, page 7": six rows of name and month, with "Leave a name empty to write it by hand." Button "Done".
+- "Habit graphs, page 6": three rows of name, month, "Lowest" and "Highest", with "Leave a name, or both Lowest and Highest, empty to write it by hand." While a lowest value is not lower than its highest, "Done" is off and "Lowest must be lower than Highest" shows. "Habit calendars, page 7": six rows of name and month, with "Leave a name empty to write it by hand." Button "Done".
 - "Week, pages 2 and 3": "Any day in the week", the week name under it, "Done". Any picked date means the week that holds it.
 - Date and month fields are Chrome's own, for years 1900 to 2999. Another value counts as empty.
 - Fields cannot take an invalid value: length caps, digits only in counts and scales. The main button is off while a notebook name is empty, a count is empty or 0, or a date or month field is empty.

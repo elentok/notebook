@@ -115,6 +115,19 @@ test.each<[string, object[], object[]]>([
     [0, 1000, 1.5].map((scale) => habits("graph", { scale })),
   ],
   [
+    "lowest value",
+    [{ lowest: null }, { lowest: 0 }, { lowest: 999 }, { lowest: 60, scale: 61 }].map((values) =>
+      habits("graph", values),
+    ),
+    [
+      { lowest: -1 },
+      { lowest: 1000 },
+      { lowest: 1.5 },
+      { lowest: 60, scale: 60 },
+      { lowest: 61, scale: 60 },
+    ].map((values) => habits("graph", values)),
+  ],
+  [
     "week date",
     [{ pages: weeks(1, "1900-01-01") }, { pages: weeks(1, "2999-12-31") }],
     [{ pages: weeks(1, "1899-12-31") }, { pages: weeks(1, "3000-01-01") }],

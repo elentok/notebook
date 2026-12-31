@@ -8,7 +8,12 @@ export type CalendarHabit = {
   month: string
 }
 
-export type GraphHabit = CalendarHabit & { scale: number | null }
+export type GraphHabit = CalendarHabit & {
+  /** The highest value of the side scale. */
+  scale: number | null
+  /** The bottom value of the side scale. Older notebooks do not have it. */
+  lowest?: number | null
+}
 
 export type PageEntry =
   | { id: string; kind: "lined" }

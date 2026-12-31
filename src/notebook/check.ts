@@ -19,7 +19,9 @@ function isHabits(value: unknown, count: number, hasScale: boolean) {
       (habit) =>
         isObject(habit) &&
         hasStrings(habit, "name", "month") &&
-        (!hasScale || habit.scale === null || typeof habit.scale === "number"),
+        (!hasScale ||
+          ((habit.scale === null || typeof habit.scale === "number") &&
+            (habit.lowest == null || typeof habit.lowest === "number"))),
     )
   )
 }
