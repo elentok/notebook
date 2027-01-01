@@ -63,12 +63,12 @@ export function NotebookList(props: Props) {
           )}
         </TopBar>
         {alerts}
-        <Text width="100%" maxWidth="760px" mx="auto" padding="16px 20px 0" color="#71717a">
+        <Text width="100%" maxWidth="760px" mx="auto" padding="16px 20px 0" color="fg.muted">
           Make your own pocket notebook: pick the pages, print them on A4, then cut, fold and
           staple.
         </Text>
         {empty && (
-          <Flex direction="column" align="center" gap="3" margin="auto" color="#52525b">
+          <Flex direction="column" align="center" gap="3" margin="auto" color="fg.muted">
             <Text fontWeight="bold">No notebooks yet</Text>
             <Text>A notebook is kept in this browser.</Text>
             <Flex gap="1">
@@ -94,7 +94,6 @@ export function NotebookList(props: Props) {
                 align="center"
                 gap="12px"
                 borderWidth="1px"
-                borderColor="#e4e4e7"
                 borderRadius="8px"
                 padding="12px 14px"
                 marginBottom="8px"
@@ -104,11 +103,11 @@ export function NotebookList(props: Props) {
                     {notebook.name}
                   </Text>
                   {"unreadable" in notebook ? (
-                    <Text fontSize="12px" color="#b91c1c">
+                    <Text fontSize="12px" color="fg.error">
                       Cannot be opened. It is damaged, or a newer version saved it.
                     </Text>
                   ) : (
-                    <Text fontSize="12px" color="#71717a">
+                    <Text fontSize="12px" color="fg.muted">
                       {countsText(notebook).card}
                     </Text>
                   )}

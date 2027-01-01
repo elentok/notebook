@@ -47,8 +47,6 @@ export function CoverFields({ cover, onChange, chooseId, hasPicture }: Props) {
               marginTop="4px"
               fontSize="14px"
               fontWeight="normal"
-              background="white"
-              borderColor="#d4d4d8"
               borderRadius="6px"
               value={cover[key]}
               maxLength={MAX_COVER_BOX_LENGTH}
@@ -67,7 +65,7 @@ export function CoverFields({ cover, onChange, chooseId, hasPicture }: Props) {
               display="block"
               width="100%"
               marginTop="4px"
-              accentColor="#18181b"
+              accentColor="fg"
               _disabled={{ opacity: 0.4 }}
               min={min}
               max={max}

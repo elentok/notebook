@@ -73,8 +73,9 @@ function Files({ notebook, picture }: Pick<Props, "notebook" | "picture">) {
           id={messageId}
           role="alert"
           data-mock-part="message"
-          background="#fee2e2"
-          border="1px solid #ef4444"
+          background="red.subtle"
+          borderWidth="1px"
+          borderColor="red.emphasized"
           borderRadius="6px"
           padding="10px 16px"
           marginBottom="12px"
@@ -90,8 +91,9 @@ function Files({ notebook, picture }: Pick<Props, "notebook" | "picture">) {
             {link("Open cover PDF", cover)}
           </Flex>
           <Box
-            background="#fef9c3"
-            border="1px solid #eab308"
+            background="yellow.subtle"
+            borderWidth="1px"
+            borderColor="yellow.emphasized"
             borderRadius="6px"
             padding="10px 16px"
           >

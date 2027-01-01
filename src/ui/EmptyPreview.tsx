@@ -10,7 +10,7 @@ export function NoPages() {
 /** Stands where a preview would, when there is nothing to draw. */
 export function EmptyPreview({ title, text }: { title: string; text: string }) {
   return (
-    <Box data-mock-part="message" margin="auto" textAlign="center" color="#52525b">
+    <Box data-mock-part="message" margin="auto" textAlign="center" color="fg.muted">
       <Heading as="h2" size="md" marginBottom="8px">
         {title}
       </Heading>

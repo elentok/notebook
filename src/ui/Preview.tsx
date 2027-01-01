@@ -39,7 +39,7 @@ export function Preview(props: Props) {
       flex="1"
       minWidth="0"
       padding="14px"
-      background="#f4f4f5"
+      background="bg.subtle"
     >
       <Tabs.List data-mock-part="views" flexShrink="0">
         <Tabs.Trigger value="pages">Pages</Tabs.Trigger>

@@ -46,7 +46,7 @@ function RenameForm(props: { initialName: string; onRename: (name: string) => vo
       {/* One child, so the form's gap does not part the hint from its field. */}
       <div>
         <NameField value={name} onChange={setName} />
-        <Text fontSize="12px" color="#71717a" marginTop="1">
+        <Text fontSize="12px" color="fg.muted" marginTop="1">
           Up to {MAX_NAME_LENGTH} characters.
         </Text>
       </div>

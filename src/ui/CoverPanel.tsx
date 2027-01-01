@@ -65,8 +65,9 @@ export function CoverPanel({ notebook, picture: shown, onChange }: Props) {
         <Box
           role="alert"
           data-mock-part="message"
-          background="#fee2e2"
-          border="1px solid #ef4444"
+          background="red.subtle"
+          borderWidth="1px"
+          borderColor="red.emphasized"
           borderRadius="6px"
           padding="10px 16px"
         >

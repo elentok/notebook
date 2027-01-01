@@ -24,7 +24,7 @@ export function Choice<T extends string>(props: {
         id={labelId}
         whiteSpace="nowrap"
         {...(props.inline
-          ? { fontSize: "12px", color: "#71717a" }
+          ? { fontSize: "12px", color: "fg.muted" }
           : { textStyle: "sm", fontWeight: "medium", marginBottom: "1" })}
       >
         {props.label}
@@ -33,18 +33,17 @@ export function Choice<T extends string>(props: {
         aria-labelledby={labelId}
         value={props.value}
         onValueChange={(details) => props.onChange(details.value as T)}
-        background="white"
+        background="bg"
         borderWidth="1px"
-        borderColor="#d4d4d8"
         borderRadius="6px"
         padding="0"
         overflow="hidden"
         css={{
-          "--segment-indicator-bg": "#18181b",
+          "--segment-indicator-bg": "colors.gray.solid",
           "--segment-indicator-shadow": "none",
           "--segment-radius": "0",
           "& [data-part=item]": { padding: "6px 12px", height: "auto", whiteSpace: "nowrap" },
-          "& [data-state=checked]": { color: "white" },
+          "& [data-state=checked]": { color: "gray.contrast" },
         }}
       >
         <SegmentGroup.Indicator />

@@ -74,7 +74,7 @@ export function Editor({ notebook, alerts, reloads, onChange, onBack }: Props) {
             value={notebook.firstDay}
             onChange={(firstDay) => onChange(changeFirstDay(notebook, firstDay))}
           />
-          <Text id={countsId} textStyle="xs" color="#71717a" whiteSpace="nowrap">
+          <Text id={countsId} textStyle="xs" color="fg.muted" whiteSpace="nowrap">
             {countsText(notebook).header}
           </Text>
           <PrintDialog notebook={notebook} picture={picture}>

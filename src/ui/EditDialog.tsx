@@ -66,7 +66,7 @@ function WeekForm({ entry, first, last, firstDay, onEdit }: WeekProps) {
     >
       <PickerField label="Any day in the week" type="date" value={date} onChange={setDate} />
       {start && (
-        <Text fontSize="12px" color="#71717a">
+        <Text fontSize="12px" color="fg.muted">
           {weekName(start)}
         </Text>
       )}
@@ -177,7 +177,7 @@ function HabitsForm({ entry, first, onEdit }: HabitsProps) {
           )}
         </Flex>
       ))}
-      <Text fontSize="12px" color="#71717a">
+      <Text fontSize="12px" color="fg.muted">
         Leave a name{graph && ", or both Lowest and Highest,"} empty to write it by hand.
       </Text>
       {!ordered && (

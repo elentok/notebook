@@ -82,10 +82,9 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
       flexShrink="0"
       padding="12px"
       borderRightWidth="1px"
-      borderColor="#e4e4e7"
     >
       <Flex wrap="wrap" gap="6px" marginBottom="10px">
-        <Text width="100%" fontSize="12px" color="#71717a">
+        <Text width="100%" fontSize="12px" color="fg.muted">
           {selectedIndex < 0 ? "Add:" : "Add after the selected page:"}
         </Text>
         <AddLinedDialog onAdd={add} />
@@ -113,10 +112,10 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
               align="center"
               gap="8px"
               borderWidth="1px"
-              borderColor={selected ? "#18181b" : "#e4e4e7"}
-              boxShadow={selected ? "0 0 0 1px #18181b" : undefined}
+              borderColor={selected ? "fg" : "border"}
+              boxShadow={selected ? "0 0 0 1px {colors.fg}" : undefined}
               borderStyle={entry ? "solid" : "dashed"}
-              color={entry ? undefined : "#71717a"}
+              color={entry ? undefined : "fg.muted"}
               borderRadius="6px"
               padding="5px 8px"
               // The sides leave room for the selected row's shadow inside the scrolling list.
@@ -136,7 +135,7 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
                     aria-hidden
                     draggable
                     cursor="grab"
-                    color="#71717a"
+                    color="fg.muted"
                     onDragStart={(event: DragEvent<HTMLElement>) => {
                       draggedId.current = entry.id
                       // Some browsers start no drag without data.
@@ -152,7 +151,7 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
                   </Box>
                 )}
               </Box>
-              <Text width="40px" flexShrink="0" fontSize="12px" color="#71717a">
+              <Text width="40px" flexShrink="0" fontSize="12px" color="fg.muted">
                 p. {first === last ? first : `${first}–${last}`}
               </Text>
               {entry ? (
@@ -206,7 +205,7 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
                   <Text flex="1" minWidth="0" truncate>
                     {title(entry)}
                   </Text>
-                  <Text fontSize="12px" color="#71717a">
+                  <Text fontSize="12px" color="fg.muted">
                     added by itself
                   </Text>
                 </>

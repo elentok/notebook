@@ -44,7 +44,7 @@ function HabitsForm({ kind, ...props }: FormProps & { kind: "graph" | "calendar"
       entries={isAcceptedMonth(month) ? () => [habitPage(kind, month)] : null}
     >
       <PickerField label="Month" type="month" value={month} onChange={setMonth} />
-      <Text fontSize="12px" color="#71717a">
+      <Text fontSize="12px" color="fg.muted">
         {kind === "graph" ? "One page with 3 graphs." : "One page with 6 calendars."}
       </Text>
     </AddForm>
@@ -119,7 +119,7 @@ function WeeksForm({ firstDay, ...props }: FormProps & { firstDay: FirstDay }) {
       />
       <CountField label="Number of weeks" value={count} onChange={setCount} />
       {start && weeks > 0 && (
-        <Text fontSize="12px" color="#71717a">
+        <Text fontSize="12px" color="fg.muted">
           {weekName(start, weeks)}
         </Text>
       )}
@@ -169,9 +169,9 @@ function AddForm({ title, entries, onAdd, onDone, children }: AddFormProps) {
       {over !== null && (
         <Box
           role="alert"
-          background="#fee2e2"
+          background="red.subtle"
           borderBottomWidth="1px"
-          borderColor="#ef4444"
+          borderColor="red.emphasized"
           padding="10px 16px"
         >
           Nothing was added. A notebook holds at most {MAX_ADDED_PAGES} pages, and this would make{" "}

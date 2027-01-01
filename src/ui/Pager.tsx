@@ -16,23 +16,15 @@ export function Pager({ label, atStart, atEnd, onPrevious, onNext }: Props) {
         aria-label="Previous"
         variant="outline"
         size="xs"
-        background="white"
         disabled={atStart}
         onClick={onPrevious}
       >
         ‹
       </Button>
-      <Text fontSize="12px" color="#71717a">
+      <Text fontSize="12px" color="fg.muted">
         {label}
       </Text>
-      <Button
-        aria-label="Next"
-        variant="outline"
-        size="xs"
-        background="white"
-        disabled={atEnd}
-        onClick={onNext}
-      >
+      <Button aria-label="Next" variant="outline" size="xs" disabled={atEnd} onClick={onNext}>
         ›
       </Button>
     </Flex>
