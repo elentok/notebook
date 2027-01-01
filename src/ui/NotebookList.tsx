@@ -63,6 +63,10 @@ export function NotebookList(props: Props) {
           )}
         </TopBar>
         {alerts}
+        <Text width="100%" maxWidth="760px" mx="auto" padding="16px 20px 0" color="#71717a">
+          Make your own pocket notebook: pick the pages, print them on A4, then cut, fold and
+          staple.
+        </Text>
         {empty && (
           <Flex direction="column" align="center" gap="3" margin="auto" color="#52525b">
             <Text fontWeight="bold">No notebooks yet</Text>

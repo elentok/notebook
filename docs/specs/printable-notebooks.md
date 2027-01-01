@@ -175,6 +175,7 @@ As in `08-cover-look.html`.
 ### Notebook list
 
 - The first screen, also after every reload. Cards are newest first, by creation time, for new and loaded notebooks. Each card has "Open", "Save to file", "Rename" and "Delete". The top bar has the heading "Notebooks", "Load from file…" and "New notebook". The list scrolls.
+- Under the top bar and any notes or messages, a grey line always says what the app does: "Make your own pocket notebook: pick the pages, print them on A4, then cut, fold and staple." It also shows with no notebooks and while they load. The editor does not have it.
 - With no notebooks: the top bar has only the heading, and "No notebooks yet", "New notebook" and "Load from file…" are in the middle.
 - **New notebook** dialog: name (default "New notebook"), size (default A6), week start (default Sunday). "Create" opens the editor of the new notebook. It has no pages, no picture and empty cover boxes.
 - **Rename** dialog: the name, "Save". It opens from a card and from the editor header.

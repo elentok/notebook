@@ -18,10 +18,13 @@ test("Demo notebook", async ({ context, page }) => {
   await page.goto("/")
   await expect(empty).toBeVisible()
   await expect(page.getByRole("alert")).toHaveCount(0)
+  const intro = page.getByText("Make your own pocket notebook:")
+  await expect(intro).toBeVisible()
   await page.unroute("**/*.jpg")
 
   await page.reload()
   await expect(cards).toHaveText([DEMO])
+  await expect(intro).toBeVisible()
   await expect(page.getByRole("heading", { name: "Notebooks" })).toBeVisible()
   const second = await context.newPage()
   await second.goto("/")
