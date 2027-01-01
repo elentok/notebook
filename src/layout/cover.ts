@@ -51,12 +51,19 @@ function wrapped(
   }
 }
 
+/** Where the cover label sits, from the trim's top left corner. */
+export function labelArea({ width, height }: { width: number; height: number }) {
+  return {
+    x: width + (width - 0.76 * width) / 2,
+    y: 0.18 * height,
+    width: 0.76 * width,
+    height: 0.22 * height,
+  }
+}
+
 /** The white box on the front, with the cover's name and date. */
 function label(pageWidth: number, pageHeight: number, { name, date }: CoverSettings): Shape[] {
-  const width = 0.76 * pageWidth
-  const height = 0.22 * pageHeight
-  const x = pageWidth + (pageWidth - width) / 2
-  const y = 0.18 * pageHeight
+  const { x, y, width, height } = labelArea({ width: pageWidth, height: pageHeight })
   const unit = pageWidth / 105
   const box: Shape = {
     type: "rect",

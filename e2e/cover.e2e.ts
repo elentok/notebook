@@ -406,6 +406,7 @@ test("Cover", async ({ page, browser }) => {
     for (const control of [
       page.getByRole("button", { name: "Choose picture…" }),
       page.getByRole("button", { name: "Remove picture" }),
+      page.getByRole("button", { name: "AI prompt…" }),
       show,
       name,
       date,
@@ -441,6 +442,17 @@ test("Cover", async ({ page, browser }) => {
 
     const typed = { name: "Notes from the long road north", date: "2027", x: 1, y: -1, zoom: 2 }
     await expect.poll(() => coverSettings(page)).toEqual(typed)
+
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.getByRole("button", { name: "AI prompt…" }).click()
+    const prompt = page.getByRole("textbox", { name: "AI image prompt" })
+    await expect(prompt).toHaveValue(/2551 × 1819 pixel image/)
+    await page.getByRole("button", { name: "Copy prompt" }).click()
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(await prompt.inputValue())
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click()
+
     await page.reload()
     await openNotebook(page, "Summer 2027")
     await expect(name).toHaveValue(typed.name)

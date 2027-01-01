@@ -1,10 +1,12 @@
 import { Box, Button, Flex } from "@chakra-ui/react"
 import { useEffect, useId, useRef, useState } from "react"
 import { storedPicture } from "../cover/picture"
+import { coverPrompt } from "../cover/prompt"
 import type { Notebook } from "../notebook/types"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { CoverFields } from "./CoverFields"
 import { CoverPreview } from "./CoverPreview"
+import { CoverPrompt } from "./CoverPrompt"
 
 type Props = {
   notebook: Notebook
@@ -91,6 +93,7 @@ export function CoverPanel({ notebook, picture: shown, onChange }: Props) {
           >
             Remove picture
           </Button>
+          <CoverPrompt prompt={coverPrompt(notebook)} />
           <input
             ref={input}
             type="file"
