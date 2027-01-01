@@ -81,6 +81,7 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
       width="440px"
       flexShrink="0"
       padding="12px"
+      background="bg.sidebar"
       borderRightWidth="1px"
     >
       <Flex wrap="wrap" gap="6px" marginBottom="10px">
@@ -112,8 +113,9 @@ export function PageList({ notebook, onChange, selectedId, onSelect }: Props) {
               align="center"
               gap="8px"
               borderWidth="1px"
-              borderColor={selected ? "fg" : "border"}
-              boxShadow={selected ? "0 0 0 1px {colors.fg}" : undefined}
+              borderColor={selected ? "blue.solid" : "border"}
+              background={selected ? "blue.subtle" : undefined}
+              boxShadow={selected ? "0 0 0 1px {colors.blue.solid}" : undefined}
               borderStyle={entry ? "solid" : "dashed"}
               color={entry ? undefined : "fg.muted"}
               borderRadius="6px"

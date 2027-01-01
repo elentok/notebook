@@ -26,7 +26,7 @@ export function ConfirmDialog({ title, text, action, onConfirm, children, ...roo
           <Dialog.ActionTrigger asChild>
             <Button variant="outline">Cancel</Button>
           </Dialog.ActionTrigger>
-          <Button background="#dc2626" color="white" onClick={onConfirm}>
+          <Button colorPalette="red" onClick={onConfirm}>
             {action}
           </Button>
         </Dialog.Footer>

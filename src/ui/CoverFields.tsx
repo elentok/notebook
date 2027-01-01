@@ -65,7 +65,7 @@ export function CoverFields({ cover, onChange, chooseId, hasPicture }: Props) {
               display="block"
               width="100%"
               marginTop="4px"
-              accentColor="fg"
+              accentColor="blue.solid"
               _disabled={{ opacity: 0.4 }}
               min={min}
               max={max}

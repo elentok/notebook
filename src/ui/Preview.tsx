@@ -41,7 +41,12 @@ export function Preview(props: Props) {
       padding="14px"
       background="bg.subtle"
     >
-      <Tabs.List data-mock-part="views" flexShrink="0">
+      <Tabs.List
+        data-mock-part="views"
+        flexShrink="0"
+        // The chosen tab is tinted blue, as gx's chosen segment is.
+        css={{ "& [data-selected]": { background: "blue.subtle", color: "blue.fg" } }}
+      >
         <Tabs.Trigger value="pages">Pages</Tabs.Trigger>
         <Tabs.Trigger value="cover">Cover</Tabs.Trigger>
         <Tabs.Trigger value="sheets">A4 sheets</Tabs.Trigger>

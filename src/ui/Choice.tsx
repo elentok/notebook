@@ -39,11 +39,11 @@ export function Choice<T extends string>(props: {
         padding="0"
         overflow="hidden"
         css={{
-          "--segment-indicator-bg": "colors.gray.solid",
+          "--segment-indicator-bg": "colors.blue.subtle",
           "--segment-indicator-shadow": "none",
           "--segment-radius": "0",
           "& [data-part=item]": { padding: "6px 12px", height: "auto", whiteSpace: "nowrap" },
-          "& [data-state=checked]": { color: "gray.contrast" },
+          "& [data-state=checked]": { color: "blue.fg" },
         }}
       >
         <SegmentGroup.Indicator />
