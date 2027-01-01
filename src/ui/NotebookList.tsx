@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, Flex, Spacer, Text } from "@chakra-ui/react"
+import { Box, Button, Dialog, Flex, Link, Spacer, Text } from "@chakra-ui/react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { isValidName } from "../notebook/limits"
 import { countsText } from "../notebook/pages"
@@ -148,6 +148,26 @@ export function NotebookList(props: Props) {
             ))}
           </Box>
         )}
+        {/* The empty state's auto margins already push this down; a third would move it off centre. */}
+        <Box
+          as="footer"
+          marginTop={empty ? undefined : "auto"}
+          padding="16px 20px"
+          textAlign="center"
+          fontSize="12px"
+          color="fg.muted"
+        >
+          Created by David Elentok ·{" "}
+          <Link
+            href="https://github.com/elentok/notebook"
+            target="_blank"
+            rel="noopener noreferrer"
+            color="inherit"
+            textDecoration="underline"
+          >
+            GitHub
+          </Link>
+        </Box>
       </Flex>
       <Modal>
         <NewNotebookForm onCreate={onCreate} />
