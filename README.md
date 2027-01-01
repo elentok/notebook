@@ -1,5 +1,7 @@
 # Notebook
 
+![Notebooks: make printable pocket notebooks. A notebook cover next to lined, weekly and habit-tracking pages.](public/banner.png)
+
 Make printable notebooks in the browser.
 
 You can play with it online at <https://notebook.elentok.com/>.
