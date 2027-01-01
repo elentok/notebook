@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+import { seed } from "./seed"
 
 type Counted = Window & { persistCalls: number }
 
@@ -26,7 +27,7 @@ test("Bookmark note", async ({ page }) => {
   const card = page.getByRole("listitem")
 
   await answerPersist(page, false)
-  await page.goto("/")
+  await seed(page, "empty")
   await expect(empty).toBeVisible()
   await expect(note).toHaveText(text)
   await expect(note.getByRole("button")).toHaveCount(0)

@@ -8,6 +8,7 @@ import {
 } from "react"
 import { type Refusal, readBackup } from "../backup/backup"
 import { copyName } from "../notebook/copyName"
+import { loadDemo } from "../notebook/demo"
 import type { Notebook } from "../notebook/types"
 import {
   addNotebook,
@@ -123,7 +124,7 @@ export function App() {
   )
 
   useEffect(() => {
-    openNotebooks().then((start) => {
+    openNotebooks(loadDemo).then((start) => {
       if ("failure" in start) setFailure(start.failure)
       else setNotebooks(start.entries)
     })

@@ -4,7 +4,7 @@ import { habitPage } from "../notebook/habits"
 import { isAcceptedDate, isAcceptedMonth } from "../notebook/limits"
 import { MAX_ADDED_PAGES } from "../notebook/pages"
 import type { FirstDay, PageEntry } from "../notebook/types"
-import { addDays, weekName, weekStart } from "../notebook/week"
+import { addDays, today, weekName, weekStart } from "../notebook/week"
 import { DialogForm, PickerField } from "./DialogForm"
 import { Modal } from "./Modal"
 
@@ -125,13 +125,6 @@ function WeeksForm({ firstDay, ...props }: FormProps & { firstDay: FirstDay }) {
       )}
     </AddForm>
   )
-}
-
-/** The local date as YYYY-MM-DD. */
-function today() {
-  const now = new Date()
-  const two = (value: number) => String(value).padStart(2, "0")
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
 }
 
 function CountField(props: { label: string; value: string; onChange: (value: string) => void }) {

@@ -224,11 +224,14 @@ export function readStores(page: Page) {
   })
 }
 
-/** Opens the page with the scenario's data. The app creates the database, so no schema is here. */
+/**
+ * Opens the page with the scenario's data, as for someone who has deleted the demo notebook. The app
+ * creates the database, so no schema is here.
+ */
 export async function seed(page: Page, scenario: keyof typeof SCENARIOS) {
   await page.goto("/")
-  // Shows only after the app has read, and so created, the database.
-  await expect(page.getByText("No notebooks yet")).toBeVisible()
+  // One of them shows only after the app has read, and so created, the database.
+  await expect(page.getByText(/^(No notebooks yet|Demo notebook)$/)).toBeVisible()
 
   await page.evaluate(async ({ notebooks, pictures }: Seed) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -249,7 +252,10 @@ export async function seed(page: Page, scenario: keyof typeof SCENARIOS) {
       context.fillRect(0, 0, source.width, source.height)
       blobs.push([id, await canvas.convertToBlob({ type: "image/jpeg" })])
     }
-    const tx = db.transaction(["notebooks", "pictures"], "readwrite")
+    const tx = db.transaction(["notebooks", "pictures", "deleted"], "readwrite")
+    tx.objectStore("notebooks").delete("demo")
+    tx.objectStore("pictures").delete("demo")
+    tx.objectStore("deleted").put(true, "demo")
     for (const record of notebooks) tx.objectStore("notebooks").put(record)
     for (const [id, blob] of blobs) tx.objectStore("pictures").put(blob, id)
     await new Promise<void>((resolve, reject) => {

@@ -30,6 +30,13 @@ export function readMonth(month: string) {
   }
 }
 
+/** The local date as YYYY-MM-DD. */
+export function today() {
+  const now = new Date()
+  const two = (value: number) => String(value).padStart(2, "0")
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+}
+
 /** Works in UTC, so the local time zone and daylight saving cannot move the date. */
 export function addDays(date: string, days: number): string {
   return new Date(Date.parse(date) + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)

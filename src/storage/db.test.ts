@@ -344,3 +344,53 @@ test("newer and damaged records are listed as unreadable, in order, and none is 
   }
   raw.close()
 })
+
+const demo = () => {
+  const record = { ...notebook("Demo notebook"), id: "demo" }
+  return vi.fn(async () => ({ notebook: record, picture: picture("art") }))
+}
+
+test("a first start adds one demo with its picture, also when started twice", async () => {
+  const load = demo()
+
+  const starts = await Promise.all([db.openNotebooks(load), db.openNotebooks(load)])
+
+  const one = { entries: [expect.objectContaining({ id: "demo", revision: 1 })] }
+  expect(starts).toEqual([one, one])
+  expect(await stored()).toEqual({ names: ["Demo notebook"], pictures: { demo: "art" } })
+})
+
+test("no demo is added or loaded when a notebook is stored", async () => {
+  await db.saveNotebook(notebook("mine"))
+  const load = demo()
+
+  await db.openNotebooks(load)
+
+  expect(load).not.toHaveBeenCalled()
+  expect((await stored()).names).toEqual(["mine"])
+})
+
+test("a deleted demo does not come back", async () => {
+  await db.openNotebooks(demo())
+  await db.deleteNotebook("demo")
+  const load = demo()
+
+  expect(await db.openNotebooks(load)).toEqual({ entries: [] })
+  expect(load).not.toHaveBeenCalled()
+})
+
+test("a demo that cannot be loaded or written leaves a normal empty start", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const gone = async () => {
+    throw new TypeError("offline")
+  }
+  expect(await db.openNotebooks(gone)).toEqual({ entries: [] })
+
+  failNextCommit()
+  expect(await db.openNotebooks(demo())).toEqual({ entries: [] })
+  expect(await stored()).toEqual({ names: [], pictures: {} })
+
+  // The next start tries again.
+  await db.openNotebooks(demo())
+  expect((await stored()).names).toEqual(["Demo notebook"])
+})

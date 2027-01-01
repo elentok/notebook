@@ -269,9 +269,41 @@ export type Entry = Notebook | Unreadable
 
 export type Start = { entries: Entry[] } | { failure: "disk-full" | "blocked" }
 
-/** What the page shows first: the list, or why the storage cannot be opened. */
-export async function openNotebooks(): Promise<Start> {
+type Demo = () => Promise<{ notebook: Notebook; picture: Blob }>
+
+/**
+ * Adds the demo notebook where none is stored and none was ever deleted. The check and the write are
+ * one transaction, so two tabs add one. A failure adds nothing, and the next start tries again.
+ */
+async function addDemo(load: Demo) {
   try {
+    const db = await open()
+    // Asked first, so that the demo is not loaded for nothing.
+    if (await db.count("deleted")) return
+    const { notebook, picture } = await load()
+    const tx = db.transaction(["notebooks", "pictures", "deleted"], "readwrite")
+    tx.done.catch(() => {})
+    const counts = await Promise.all([
+      tx.objectStore("notebooks").count(),
+      tx.objectStore("deleted").count(),
+    ])
+    if (counts.some((count) => count > 0)) return
+    await tx.objectStore("notebooks").put(notebook)
+    await tx.objectStore("pictures").put(picture, notebook.id)
+    await tx.done
+    otherTabs().postMessage(notebook.id)
+  } catch (error) {
+    console.error(error)
+    disconnect()
+  }
+}
+
+/** What the page shows first: the list, or why the storage cannot be opened. */
+export async function openNotebooks(demo?: Demo): Promise<Start> {
+  try {
+    const entries = await listNotebooks()
+    if (entries.length > 0 || !demo) return { entries }
+    await addDemo(demo)
     return { entries: await listNotebooks() }
   } catch (error) {
     disconnect()

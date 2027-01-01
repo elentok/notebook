@@ -51,6 +51,7 @@ A web page at `https://notebook.elentok.com` that builds a printable pocket note
 37. As the Person, I want a bad backup file refused with a reason, so that it adds nothing broken.
 38. As the Person, I want to deploy the page to my address with one command, so that I can use it every day.
 39. As the Person, I want a local copy and project checks, so that the tool can be built and tested.
+40. As a new user, I want a ready-made notebook in the list, so that it is clear what the tool makes.
 
 ## Implementation Decisions
 
@@ -179,6 +180,13 @@ As in `08-cover-look.html`.
 - **Rename** dialog: the name, "Save". It opens from a card and from the editor header.
 - **Delete** dialog: "Delete “Summer 2027”?", "Its pages and cover picture are removed. This cannot be undone."
 
+### Demo notebook
+
+- A start that finds no stored notebook and no deleted id adds "Demo notebook" to the list, and does not open it. So it does not come back after a delete, and someone who has or had notebooks never gets it. The check and the write are one transaction, with a fixed id, so two tabs add one.
+- It is a normal notebook: A6, weeks starting on Sunday. Its 16 pages are a lined page, four weeks (from the first week that starts in the current month), a graph page ("Sleep (hours)", "Water (glasses)", "Mood"), a calendar page ("Read", "Stretch", "Walk", "No sugar", "Floss", "Journal") and five lined pages. The habits have the current month.
+- Its cover picture is art made for this project, shipped as a JPEG file outside the main bundle. The cover label reads "Demo notebook" and the month, such as "January 2027".
+- When the picture cannot be loaded, or the demo cannot be written, the page starts without it, with no message, and the next start tries again.
+
 ### Editor
 
 - Header: "← Notebooks", the name (cut with an ellipsis when long), "Rename", "Save to file", size, week start, the counts and "Print". The same ellipsis rule holds on list cards and page rows.
@@ -271,7 +279,7 @@ Prior art: none, the repo has no code.
 
 ## New e2e flows
 
-New e2e flows: 9
+New e2e flows: 10
 
 1. **Notebooks.** Create, rename, delete with confirm, reload, list order. Needs real IndexedDB and dialog focus.
 2. **Page list.** Add each page type, edit, move by drag and by button, remove, the limit message, the spread preview. Needs real drag, focus and drawn output.
@@ -282,6 +290,7 @@ New e2e flows: 9
 7. **Save error.** Warning, recovery, leave-page question, print and save to file meanwhile. Needs a real failing transaction.
 8. **Two tabs.** Refused save, reload, delete elsewhere. Needs two real pages on one origin.
 9. **Bookmark note.** Shown and hidden by the `persist()` answer. Needs the real start path.
+10. **Demo notebook.** Added on a first visit, printable, gone after delete and reload, not added when a notebook is stored. Needs the built picture file and the real start path.
 
 ## Verification
 
@@ -356,7 +365,16 @@ Deploy and local copy (stories 38, 39)
 - Catalog flows: none.
 - Commands: `gx check --full` exits 0 and runs format, lint, typecheck and test. `pnpm run start` serves the page at `http://127.0.0.1:4178`, and a second run while it is up fails. The package's `deploy` script builds and runs `wrangler pages deploy dist --project-name=notebook`. No Agent runs it.
 
+Demo notebook (story 40)
+
+- Catalog flows: none.
+- Commands: `pnpm run e2e` and `pnpm run test` exit 0.
+- New flow "Demo notebook": as listed above.
+- Vitest: the demo's dates, page count and backup limits; one demo from two starts; none after a delete, with a stored notebook, or when loading or writing it fails.
+
 **Mock states**
+
+Every scenario is seeded as for someone who has deleted the demo notebook.
 
 Mocks `06-builder-screen.html` and `13-backup-and-note-look.html` are replaced by mock 14 and have no lines. Scenarios are Playwright seeds, all new: `empty` (no notebooks), `basic` (notebooks "Summer 2027" A6 with a week, a second week, a graph page, a calendar page and lined pages, 12 pages in all, "Reading log" Passport, and one unreadable record), `basic-cover` (`basic` with a cover picture), `empty-cover` (one notebook "Summer 2027" with no pages, a cover picture and the words "Summer 2027" and "Jan – Mar"), `looks` (one notebook per size with the typed and empty habits and Monday or Sunday start of the look mocks) and `covers` (one notebook per cover state). The look mocks are drawn at 1000 or 390 px wide. The app is checked at 1280, comparing the named part.
 
